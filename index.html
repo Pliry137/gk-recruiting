@@ -4,45 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GK Recruiting">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#bfe0fa" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#17354d" media="(prefers-color-scheme:dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>GK Recruiting</title>
 <style>
 :root{--bg:#eaf4fd;--card:#fff;--hd:#bfe0fa;--ink:#0f2233;--mute:#4f6475;--line:#c5dcee;--acc:#1668ad;--on:#fff;--warn:#b4531a;--red:#b3261e;--g:#d9f0e3;--y:#f6ecc3;--r:#f6d9d6}
 @media (prefers-color-scheme:dark){:root{--bg:#0a141d;--card:#12202d;--hd:#17354d;--ink:#e6f0f8;--mute:#93a9bb;--line:#24394b;--acc:#7cc4f5;--on:#06131d;--warn:#e89a62;--red:#ef8a82;--g:#1d3a2c;--y:#3d3718;--r:#45211e;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:2;background:var(--hd);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 0}
-header b{font-size:18px}
+header b{font-size:18px}header .row{flex-wrap:nowrap}header .sm{min-height:36px;min-width:40px;border-color:transparent;font-size:18px}
 nav{display:flex;gap:4px;margin-top:6px}
 nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--ink);opacity:.75;padding:8px 2px;font:inherit;font-weight:600;border-radius:0}
 nav button.on{color:var(--ink);opacity:1;border-color:var(--acc)}
 main{max-width:760px;margin:0 auto;padding:16px 16px 80px}
+button,a,summary,[role=button],select,label.ck{touch-action:manipulation}
 h1{font-size:28px;margin:0 0 4px}h2{font-size:22px;margin:8px 0}h3{font-size:14px;margin:18px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1;min-width:0}
 .sub{color:var(--mute);font-size:14px}
-details.msg{margin-top:8px}details.msg summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}details.msg .body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5;border-top:1px solid var(--line,#ddd);padding-top:10px;margin-top:4px;max-height:60vh;overflow:auto}
+details.msg{margin-top:8px}details.msg summary{cursor:pointer;font-size:15px;font-weight:600;padding:10px 0;color:var(--acc)}details.msg .body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5;border-top:1px solid var(--line,#ddd);padding-top:10px;margin-top:4px}
 .chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);margin-left:4px;white-space:nowrap}
 .chip.o{background:var(--g)}.chip.a{background:var(--y)}.chip.c{background:var(--r)}
 .late{color:var(--red);font-weight:600}
 label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
-input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:2px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-top:2px;min-height:44px}
 textarea{min-height:80px;resize:vertical}textarea.big{min-height:230px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-button,a.btn{font:inherit;font-weight:600;border:1px solid var(--acc);background:var(--acc);color:var(--on);border-radius:6px;padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+button,a.btn{font:inherit;font-weight:600;border:1px solid var(--acc);background:var(--acc);color:var(--on);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-block}
 button.ghost{background:transparent;color:var(--acc)}
-button.sm{padding:4px 9px;font-size:14px}
+button.sm{padding:6px 12px;font-size:15px;min-height:40px}
 a{color:var(--acc)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px;align-items:end}
 .note{border-left:4px solid var(--acc);background:var(--card);padding:8px 12px;border-radius:4px;font-size:14px;margin-bottom:12px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font-size:22px}
 .stats span{font-size:12px;color:var(--mute)}
 .tiles{grid-template-columns:repeat(3,1fr)}.tiles button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-weight:400;min-height:64px}.tiles button.on{border:2px solid var(--acc);background:var(--hd)}
-label.ck{display:flex;gap:8px;align-items:center;margin-top:10px}label.ck input{width:auto;margin:0}.tiles span{display:block}
+label.ck{display:flex;gap:8px;align-items:center;margin-top:10px}label.ck{min-height:44px;font-size:15px;color:var(--ink)}label.ck input{width:22px;height:22px;min-height:0;margin:0}.tiles span{display:block}
 .auth{max-width:380px;margin:12vh auto 0}.auth button{width:100%;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 #toast.on{opacity:1}
 ol{padding-left:20px;margin:8px 0}
+@media (max-width:700px){
+header{padding-bottom:8px}
+header nav{position:fixed;left:0;right:0;bottom:0;z-index:3;margin:0;gap:0;background:var(--hd);border-top:1px solid var(--line);padding:0 8px env(safe-area-inset-bottom,0px)}
+header nav button{min-height:54px;border-bottom:0;border-top:3px solid transparent;font-size:15px}
+main{padding:14px max(14px,env(safe-area-inset-left,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-right,0px))}
+#toast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.card{padding:14px}
+}
 pre{white-space:pre-wrap;font-family:inherit;font-size:15px;margin:0}
 </style>
 </head>
@@ -57,7 +77,7 @@ var SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind
 var app=document.getElementById('app');
 if(!window.supabase){app.innerHTML='<main class="auth"><p>Could not load. Check your connection and reload.</p></main>';return}
 var sb=supabase.createClient(SU,SK);
-var me=null,owner=null,ro=false,P={},V=[],S=[],E=[],BT={},N=[],DV=null,DD='',SY=null,D=[],H=[],SKEY='',tab='week',sel=null,F={q:'',tier:'',stage:'',out:''};
+var me=null,owner=null,ro=false,P={},V=[],S=[],E=[],BT={},LT=0,N=[],DV=null,DD='',SY=null,D=[],H=[],SKEY='',tab='week',sel=null,F={q:'',tier:'',stage:'',out:''};
 var STAGES=[['none','Not contacted'],['emailed','Emailed'],['followed','Followed up'],['replied','Coach replied'],['camp','Camp'],['call','Call or visit'],['offer','Offer'],['dropped','Dropped']];
 var KINDS=[['email_sent','Email sent'],['follow_up','Follow-up sent'],['reply','Coach replied'],['camp','Camp or ID clinic'],['call','Call or visit'],['note','Note']];
 var PF=[['name','Full name'],['year','Class year'],['height','Height'],['club','Club, team and league'],['hs','High school'],['gpa','GPA line (e.g. 4.0 unweighted, 5.0 weighted)'],['video','Highlight video link'],['site','Recruiting website'],['cal','Google Calendar ID for games (optional)'],['jersey','Jersey number'],['stats','Stats line (optional, e.g. 9 clean sheets in 14 games)'],['honors','Honors line (optional)'],['clubcoach','Club coach name'],['clubcontact','Club coach email or phone'],['phone','Your phone'],['email','Your email'],['cc','Parent email to copy (optional)']];
@@ -84,7 +104,7 @@ function short(d){return d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{m
 function ol(s){return s.stay==null?3:Math.min(s.stay,2)}
 function contacts(s){var L=E.filter(function(e){return e.school_id===s.id&&CK.indexOf(e.kind)>=0}).sort(function(a,b){return a.on_date<b.on_date?-1:a.on_date>b.on_date?1:0});return{first:L[0],last:L[L.length-1],n:L.length}}
 
-function authView(m){app.innerHTML='<main class="auth"><h1>GK Recruiting</h1><p class="sub">Every school, email and follow-up in one place.</p><label>Email<input id="em" type="email" autocomplete="email"></label><label>Password (8 or more characters)<input id="pw" type="password" autocomplete="current-password"></label><button data-a="in">Sign in</button><button data-a="up" class="ghost">Create account</button><p id="am" class="sub">'+esc(m||'')+'</p></main>'}
+function authView(m){app.innerHTML='<main class="auth"><h1>GK Recruiting</h1><p class="sub">Every school, email and follow-up in one place.</p><label>Email<input id="em" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email"></label><label>Password (8 or more characters)<input id="pw" type="password" autocomplete="current-password"></label><button data-a="in">Sign in</button><button data-a="up" class="ghost">Create account</button><p id="am" class="sub">'+esc(m||'')+'</p></main>'}
 
 async function load(){
   var r=await Promise.all([sb.from('gk_schools').select('*'),sb.from('gk_profile').select('*'),sb.from('gk_events').select('id,owner,school_id,kind,on_date,note,created_at,msg_id').order('created_at',{ascending:false}).limit(600),sb.from('gk_sync').select('*'),sb.from('gk_drafts').select('*').order('created_at',{ascending:false}).limit(200),sb.from('gk_site_hits').select('*').order('at',{ascending:false}).limit(500),sb.from('gk_new').select('id,owner,domain,sender,subject,on_date,kind,status').order('on_date',{ascending:false}).limit(300)]);
@@ -97,8 +117,9 @@ async function load(){
   SY=((r[3].data||[]).filter(function(x){return x.owner===me.id}))[0]||null;
   D=(r[4].data||[]).filter(function(x){return x.owner===owner});
   H=(r[5].data||[]).filter(function(x){return x.owner===owner});SKEY=pr.site_key||'';N=((r[6]&&r[6].data)||[]).filter(function(x){return x.owner===owner&&x.status==='new'});
-  render();
+  LT=Date.now();render();
 }
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&me&&owner&&Date.now()-LT>120000&&!document.querySelector('input:focus,textarea:focus'))load()});
 
 function dstat(s){var d=D.filter(function(x){return x.school_id===s.id})[0];if(!d)return '';return '<p class="sub"><b>'+(d.status==='queued'?'Draft queued. It appears in your Gmail drafts within 5 minutes.':d.status==='created'?'Draft is in your Gmail drafts ('+new Date(d.done_at||d.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'). Read it, then send it from Gmail.':'Gmail could not create that draft. Try again.')+'</b></p>'}
 
@@ -112,8 +133,9 @@ function dueList(){var lim=plus(7);return S.filter(function(s){return s.stage!==
 function render(){
   var due=dueList(),tabs=[['week','Dashboard'+(due.length?' ('+due.length+')':'')],['schools','Schools'],['profile','Profile']];
   var body=tab==='week'?week(due):tab==='schools'?(sel&&school(sel)?detail(school(sel)):list()):profile();
-  app.innerHTML='<header><b>GK Recruiting</b>'+(ro?'<span class="chip">Read only</span>':'')+'<nav>'+tabs.map(function(t){return '<button data-a="tab" data-k="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+esc(t[1])+'</button>'}).join('')+'</nav></header><main>'+body+'</main>';
-  window.scrollTo(0,0);
+  var sy=window.scrollY;
+  app.innerHTML='<header><div class="row"><b class="grow">GK Recruiting</b>'+(ro?'<span class="chip">Read only</span>':'')+'<button class="sm ghost" data-a="refresh" aria-label="Refresh">↻</button></div><nav>'+tabs.map(function(t){return '<button data-a="tab" data-k="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+esc(t[1])+'</button>'}).join('')+'</nav></header><main>'+body+'</main>';
+  var vk=tab+'|'+(sel||'');window.scrollTo(0,vk===render.k?sy:0);render.k=vk;
 }
 
 function week(due){
@@ -203,7 +225,7 @@ function detail(s){
   var h='<button class="ghost sm" data-a="back">← All schools</button><h2>'+esc(s.name)+'</h2><p class="sub">'+esc(s.tier)+(s.conference?' · '+esc(s.conference):'')+'</p>';
   var c=contacts(s);h+='<div class="stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"><div><b style="font-size:16px">'+(c.n?short(c.first.on_date):'None')+'</b><span>First contact</span></div><div><b style="font-size:16px">'+(c.n?short(c.last.on_date):'None')+'</b><span>Last contact'+(c.n?': '+esc(lab(KINDS,c.last.kind)):'')+'</span></div><div><b style="font-size:16px">'+(s.next_touch?short(s.next_touch):'Not set')+'</b><span>Next touch</span></div></div>';
   if(s.coaches||s.roster_url||s.gks!=null)h+='<div class="card">'+(s.coaches?'<b>Staff on the roster page</b><div class="sub">'+esc(s.coaches)+'</div>':'')+(s.roster_url?'<div style="margin-top:8px"><a href="'+esc(s.roster_url)+'" target="_blank" rel="noopener">Open roster page</a></div>':'')+(s.gks!=null?'<details style="margin-top:8px"><summary class="sub">Goalkeepers on the 2026 roster ('+s.gks+')</summary><div class="sub" style="margin-top:4px">'+esc(s.keepers)+'</div></details>':'')+'</div>';
-  h+='<div class="card" data-id="'+s.id+'"><div class="grid"><label>Coach last name<input data-f="coach_name" value="'+esc(s.coach_name)+'"'+dis()+'></label><label>Coach email<input data-f="coach_email" type="email" value="'+esc(s.coach_email)+'"'+dis()+'></label><label>Stage<select data-f="stage"'+dis()+'>'+opts(STAGES,s.stage)+'</select></label><label>Next touch<input data-f="next_touch" type="date" value="'+esc(s.next_touch)+'"'+dis()+'></label><label>My interest in them<select data-f="interest"'+dis()+'>'+opts([[0,'Not rated'],[1,'★'],[2,'★★'],[3,'★★★'],[4,'★★★★'],[5,'★★★★★']],s.interest)+'</select></label><label>Their interest in me<select data-f="their_interest"'+dis()+'>'+opts(THEIR,s.their_interest)+'</select></label><label>Camp or ID clinic date<input data-f="camp_date" type="date" value="'+esc(s.camp_date)+'"'+dis()+'></label><label>School email domain<input data-f="domain" value="'+esc(s.domain)+'" placeholder="school.edu"'+dis()+'></label><label>Camp details<input data-f="camp_info" value="'+esc(s.camp_info)+'"'+dis()+'></label><label>Camp cost ($)<input data-f="camp_cost" type="number" min="0" inputmode="numeric" value="'+esc(s.camp_cost)+'"'+dis()+'></label><label>Camp decision<select data-f="camp_status"'+dis()+'>'+opts(CAMP,s.camp_status||'')+'</select></label><label>Recruiting questionnaire link<input data-f="q_url" type="url" value="'+esc(s.q_url)+'" placeholder="Paste the link"'+dis()+'></label></div><label class="ck"><input type="checkbox" data-f="q_done"'+(s.q_done?' checked':'')+dis()+'> Recruiting questionnaire filled out</label><div class="sub"><a href="'+esc(s.q_url&&/^https?:/i.test(s.q_url)?s.q_url:'https://www.google.com/search?q='+encodeURIComponent(s.name+" men's soccer recruiting questionnaire"))+'" target="_blank" rel="noopener">'+(s.q_url?'Open the questionnaire':'Find the questionnaire')+'</a></div><label>Why this school, in one honest line (required before you send)<textarea data-f="why"'+dis()+'>'+esc(s.why)+'</textarea></label><label>Notes<textarea data-f="notes"'+dis()+'>'+esc(s.notes)+'</textarea></label></div>';
+  h+='<div class="card" data-id="'+s.id+'"><div class="grid"><label>Coach last name<input data-f="coach_name" value="'+esc(s.coach_name)+'"'+dis()+'></label><label>Coach email<input data-f="coach_email" type="email" value="'+esc(s.coach_email)+'"'+dis()+'></label><label>Stage<select data-f="stage"'+dis()+'>'+opts(STAGES,s.stage)+'</select></label><label>Next touch<input data-f="next_touch" type="date" value="'+esc(s.next_touch)+'"'+dis()+'></label><label>My interest in them<select data-f="interest"'+dis()+'>'+opts([[0,'Not rated'],[1,'★'],[2,'★★'],[3,'★★★'],[4,'★★★★'],[5,'★★★★★']],s.interest)+'</select></label><label>Their interest in me<select data-f="their_interest"'+dis()+'>'+opts(THEIR,s.their_interest)+'</select></label><label>Camp or ID clinic date<input data-f="camp_date" type="date" value="'+esc(s.camp_date)+'"'+dis()+'></label><label>School email domain<input data-f="domain" value="'+esc(s.domain)+'" placeholder="school.edu"'+dis()+'></label><label>Camp details<input data-f="camp_info" value="'+esc(s.camp_info)+'"'+dis()+'></label><label>Camp cost ($)<input data-f="camp_cost" type="number" min="0" inputmode="numeric" value="'+esc(s.camp_cost)+'"'+dis()+'></label><label>Camp decision<select data-f="camp_status"'+dis()+'>'+opts(CAMP,s.camp_status||'')+'</select></label><label>Questionnaire link<input data-f="q_url" type="url" value="'+esc(s.q_url)+'" placeholder="Paste the link"'+dis()+'></label></div><label class="ck"><input type="checkbox" data-f="q_done"'+(s.q_done?' checked':'')+dis()+'> Recruiting questionnaire filled out</label><div class="sub"><a href="'+esc(s.q_url&&/^https?:/i.test(s.q_url)?s.q_url:'https://www.google.com/search?q='+encodeURIComponent(s.name+" men's soccer recruiting questionnaire"))+'" target="_blank" rel="noopener">'+(s.q_url?'Open the questionnaire':'Find the questionnaire')+'</a></div><label>Why this school, in one honest line (required before you send)<textarea data-f="why"'+dis()+'>'+esc(s.why)+'</textarea></label><label>Notes<textarea data-f="notes"'+dis()+'>'+esc(s.notes)+'</textarea></label></div>';
   h+='<h3>Draft</h3><div class="card"><div class="sub">Subject</div><div><b id="ds">'+esc(d.subject)+'</b></div><div class="sub" style="margin-top:8px">Body</div><pre id="db">'+esc(d.body)+'</pre>'+(ro?'':'<div class="row" style="margin-top:10px"><button data-a="mail" data-id="'+s.id+'">Open in mail app</button><button class="ghost" data-a="gmail" data-id="'+s.id+'">Open in Gmail</button><button class="ghost" data-a="copy" data-id="'+s.id+'">Copy</button>'+(SY?'<button data-a="qdraft" data-id="'+s.id+'">Put in my Gmail drafts</button>':'')+'</div><div id="dst">'+dstat(s)+'</div><p class="sub">'+(SY?'Gmail is connected. Emails you send to this coach and replies log themselves within the hour.':'Opening a draft does not send it. Send it yourself, then log it below.')+'</p>')+'</div>';
   if(!ro)h+='<h3>Log something</h3><div class="card"><div class="grid"><label>What happened<select id="lk">'+opts(KINDS,'email_sent')+'</select></label><label>Date<input id="ld" type="date" value="'+today()+'"></label></div><label>Note (optional)<input id="ln"></label><button data-a="log" data-id="'+s.id+'" style="margin-top:10px">Add to history</button></div>';
   h+='<h3>History</h3>'+(ev.length?ev.map(function(e){return '<div class="card row"><div class="grow"><b>'+esc(lab(KINDS,e.kind))+'</b> <span class="sub">'+nice(e.on_date)+'</span>'+(e.note&&e.kind!=='film_click'&&e.kind!=='site_visit'?'<div class="sub">'+esc(e.note)+'</div>':'')+(e.msg_id?'<details class="msg" data-ev="'+e.id+'"><summary>Read the email</summary><div class="body">'+'Loading…'+'</div></details>':'')+'</div>'+(ro?'':'<button class="sm ghost" data-a="delev" data-id="'+e.id+'" aria-label="Delete entry">✕</button>')+'</div>'}).join(''):'<p class="sub">Nothing logged yet.</p>');
@@ -240,6 +262,7 @@ document.addEventListener('click',async function(e){
   if(a==='parent'){document.getElementById('am').textContent='Ask your player to add '+me.email+' under Profile, Who can view. Then reload this page.';return}
   if(a==='tab'){tab=t.dataset.k;sel=null;render();return}
   if(a==='open'){tab='schools';sel=id;render();return}
+  if(a==='refresh'){t.disabled=true;await load();toast('Up to date');return}
   if(a==='dash'){DV=t.dataset.k;render();return}
   if(a==='ddiv'){DD=t.dataset.k;render();return}
   if(a==='adopt'){var dm=t.dataset.k,ni=document.querySelector('[data-nn="'+dm+'"]'),di=document.querySelector('[data-nd="'+dm+'"]'),nm2=ni?ni.value.trim():'';if(!nm2){toast('Type the school name first.');return}r=await sb.rpc('gk_new_adopt',{dom:dm,nm:nm2});if(r.error||!r.data){toast(r.error?r.error.message:'Could not add that school.');return}if(di&&di.value!=='D1')await sb.from('gk_schools').update({tier:di.value}).eq('id',r.data);sel=r.data;tab='schools';await load();toast('Added to your list');return}
