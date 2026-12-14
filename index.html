@@ -182,7 +182,7 @@ document.addEventListener('click',async function(e){
     if(!em||pw.length<8){am.textContent='Enter your email and a password of 8 or more characters.';return}
     am.textContent='Working…';
     r=a==='in'?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw});
-    if(r.error){am.textContent=r.error.message;return}
+    if(r.error){am.textContent=/signups? not allowed|signup.*disabled/i.test(r.error.message)?'New accounts are set up by the family admin. Ask for your login, then use Sign in.':r.error.message;return}
     if(!r.data.session){am.textContent='Check your email for a confirmation link. After you confirm, come back to this page and sign in.';return}
     me=r.data.session.user;load();return}
   if(a==='out'){await sb.auth.signOut();me=null;authView();return}
