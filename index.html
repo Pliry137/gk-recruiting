@@ -51,6 +51,7 @@ a{color:var(--acc)}
 .stats span{font-size:12px;color:var(--mute)}
 .tiles{grid-template-columns:repeat(3,1fr)}.tiles button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-weight:400;min-height:64px}.tiles button.on{border:2px solid var(--acc);background:var(--hd)}
 label.ck{display:flex;gap:8px;align-items:center;margin-top:10px}label.ck{min-height:44px;font-size:15px;color:var(--ink)}label.ck input{width:22px;height:22px;min-height:0;margin:0}.tiles span{display:block}
+.cd{display:flex;align-items:center;gap:12px;background:var(--hd);border-radius:10px;padding:10px 14px;margin-bottom:12px}.cd b{font-size:34px;line-height:1}.cd span{font-size:14px;line-height:1.3}
 .auth{max-width:380px;margin:12vh auto 0}.auth button{width:100%;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 #toast.on{opacity:1}
@@ -77,7 +78,7 @@ var SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind
 var app=document.getElementById('app');
 if(!window.supabase){app.innerHTML='<main class="auth"><p>Could not load. Check your connection and reload.</p></main>';return}
 var sb=supabase.createClient(SU,SK);
-var me=null,owner=null,ro=false,P={},V=[],S=[],E=[],BT={},LT=0,N=[],DV=null,DD='',SY=null,D=[],H=[],SKEY='',tab='week',sel=null,F={q:'',tier:'',stage:'',out:''};
+var me=null,owner=null,ro=false,P={},V=[],S=[],E=[],BT={},LT=0,CM={},N=[],DV=null,DD='',SY=null,D=[],H=[],SKEY='',tab='week',sel=null,F={q:'',tier:'',stage:'',out:''};
 var STAGES=[['none','Not contacted'],['emailed','Emailed'],['followed','Followed up'],['replied','Coach replied'],['camp','Camp'],['call','Call or visit'],['offer','Offer'],['dropped','Dropped']];
 var KINDS=[['email_sent','Email sent'],['follow_up','Follow-up sent'],['reply','Coach replied'],['camp','Camp or ID clinic'],['call','Call or visit'],['note','Note']];
 var PF=[['name','Full name'],['year','Class year'],['height','Height'],['club','Club, team and league'],['hs','High school'],['gpa','GPA line (e.g. 4.0 unweighted, 5.0 weighted)'],['video','Highlight video link'],['site','Recruiting website'],['cal','Google Calendar ID for games (optional)'],['jersey','Jersey number'],['stats','Stats line (optional, e.g. 9 clean sheets in 14 games)'],['honors','Honors line (optional)'],['clubcoach','Club coach name'],['clubcontact','Club coach email or phone'],['phone','Your phone'],['email','Your email'],['cc','Parent email to copy (optional)']];
@@ -85,7 +86,7 @@ var SUBJ='GK, {{year}}, {{club}}, {{name}}';
 var BODY='{{coach}},\n\nMy name is {{name}}, a {{year}} goalkeeper for {{club}}. {{why}}\n\n{{facts}}\n\nFilm: {{video}}\n\nWhere to see me play:\n{{schedule}}\n\nMy club coach, {{clubcoach}}, can be reached at {{clubcontact}}.\n\nThank you for your time,\n{{name}}\n{{phone}}\n{{email}}\n{{site}}';
 var OPT={facts:1,phone:1,email:1,site:1,schedule:1};
 var CAMP=[['','Undecided'],['considering','Considering'],['going','Going'],['attended','Attended'],['skip','Not going']];
-var TIER={Reach:0,Target:1,Academic:2,D2:3,D3:4};
+var TIER={Reach:0,Target:1,Academic:2,D2:3,D3:4,'?':5};
 var THEIR=[['none','Nothing yet'],['camp_invite','Camp invite or form reply'],['personal','Personal reply'],['strong','Call, visit or offer talk']];
 var CK=['email_sent','follow_up','reply','camp','call'];
 
@@ -107,7 +108,7 @@ function contacts(s){var L=E.filter(function(e){return e.school_id===s.id&&CK.in
 function authView(m){app.innerHTML='<main class="auth"><h1>GK Recruiting</h1><p class="sub">Every school, email and follow-up in one place.</p><label>Email<input id="em" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" inputmode="email"></label><label>Password (8 or more characters)<input id="pw" type="password" autocomplete="current-password"></label><button data-a="in">Sign in</button><button data-a="up" class="ghost">Create account</button><p id="am" class="sub">'+esc(m||'')+'</p></main>'}
 
 async function load(){
-  var r=await Promise.all([sb.from('gk_schools').select('*'),sb.from('gk_profile').select('*'),sb.from('gk_events').select('id,owner,school_id,kind,on_date,note,created_at,msg_id').order('created_at',{ascending:false}).limit(600),sb.from('gk_sync').select('*'),sb.from('gk_drafts').select('*').order('created_at',{ascending:false}).limit(200),sb.from('gk_site_hits').select('*').order('at',{ascending:false}).limit(500),sb.from('gk_new').select('id,owner,domain,sender,subject,on_date,kind,status').order('on_date',{ascending:false}).limit(300)]);
+  var r=await Promise.all([sb.from('gk_schools').select('*'),sb.from('gk_profile').select('*'),sb.from('gk_events').select('id,owner,school_id,kind,on_date,note,created_at,msg_id').order('created_at',{ascending:false}).limit(600),sb.from('gk_sync').select('*'),sb.from('gk_drafts').select('*').order('created_at',{ascending:false}).limit(200),sb.from('gk_site_hits').select('*').order('at',{ascending:false}).limit(500),sb.from('gk_new').select('id,owner,domain,sender,subject,on_date,kind,status').order('on_date',{ascending:false}).limit(300),sb.from('gk_colleges').select('*')]);
   var err=r[0].error||r[1].error||r[2].error;if(err){app.innerHTML='<main class="auth"><p>Could not load your data: '+esc(err.message)+'</p><button data-a="out">Sign out</button></main>';return}
   var profs=r[1].data||[],mine=profs.filter(function(p){return p.owner===me.id})[0],other=profs.filter(function(p){return p.owner!==me.id})[0],pr=mine||other;
   if(!pr){app.innerHTML='<main class="auth"><h1>Welcome</h1><p>Who is using this account?</p><button data-a="player">I am the player. Set up my school list.</button><button data-a="parent" class="ghost">I am a parent</button><p id="am" class="sub"></p><button data-a="out" class="ghost">Sign out</button></main>';return}
@@ -116,14 +117,14 @@ async function load(){
   E=(r[2].data||[]).filter(function(e){return e.owner===owner});
   SY=((r[3].data||[]).filter(function(x){return x.owner===me.id}))[0]||null;
   D=(r[4].data||[]).filter(function(x){return x.owner===owner});
-  H=(r[5].data||[]).filter(function(x){return x.owner===owner});SKEY=pr.site_key||'';N=((r[6]&&r[6].data)||[]).filter(function(x){return x.owner===owner&&x.status==='new'});
+  H=(r[5].data||[]).filter(function(x){return x.owner===owner});SKEY=pr.site_key||'';CM={};((r[7]&&r[7].data)||[]).forEach(function(c){CM[c.domain]=c});N=((r[6]&&r[6].data)||[]).filter(function(x){return x.owner===owner&&x.status==='new'});
   LT=Date.now();render();
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&me&&owner&&Date.now()-LT>120000&&!document.querySelector('input:focus,textarea:focus'))load()});
 
 function dstat(s){var d=D.filter(function(x){return x.school_id===s.id})[0];if(!d)return '';return '<p class="sub"><b>'+(d.status==='queued'?'Draft queued. It appears in your Gmail drafts within 5 minutes.':d.status==='created'?'Draft is in your Gmail drafts ('+new Date(d.done_at||d.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'). Read it, then send it from Gmail.':'Gmail could not create that draft. Try again.')+'</b></p>'}
 
-function dv(s){return s.tier==='D3'?'D3':s.tier==='D2'?'D2':'D1'}
+function dv(s){return s.tier==='D3'?'D3':s.tier==='D2'?'D2':s.tier==='?'?'Division TBD':'D1'}
 function ago(d){var n=Math.round((new Date(today()+'T12:00:00')-new Date(d+'T12:00:00'))/864e5);return n<=0?'today':n===1?'yesterday':n+' days ago'}
 function lastOf(s,kinds){return E.filter(function(e){return e.school_id===s.id&&kinds.indexOf(e.kind)>=0}).sort(function(a,b){return a.on_date<b.on_date?1:a.on_date>b.on_date?-1:0})[0]}
 function who(e){return String(e.note||'').split(' | ')[0].replace(/<.*?>/g,'').replace(/"/g,'').trim()||'A coach'}
@@ -143,7 +144,8 @@ function week(due){
   B.due=due.filter(function(s){return !DD||dv(s)===DD});
   var nd={};N.forEach(function(x){(nd[x.domain]=nd[x.domain]||[]).push(x)});var nk=Object.keys(nd);
   var cnt=function(d){return S.filter(function(s){return s.stage!=='dropped'&&(!d||dv(s)===d)}).length};
-  var h='<div class="row" style="margin-bottom:10px">'+[['','All'],['D1','D1'],['D2','D2'],['D3','D3']].map(function(d){return '<button class="sm '+(DD===d[0]?'':'ghost')+'" data-a="ddiv" data-k="'+d[0]+'">'+d[1]+' ('+cnt(d[0])+')</button>'}).join('')+'</div>';
+  var dl=Math.round((new Date('2027-06-15T12:00:00')-new Date(t+'T12:00:00'))/864e5);
+  var h=(dl>0?'<div class="cd"><b>'+dl+'</b><span>day'+(dl===1?'':'s')+' until June 15, 2027<br>D1 coaches can start replying</span></div>':dl===0?'<div class="cd"><span>Today is June 15, 2027. D1 coaches can reply.</span></div>':'')+'<div class="row" style="margin-bottom:10px">'+[['','All'],['D1','D1'],['D2','D2'],['D3','D3']].map(function(d){return '<button class="sm '+(DD===d[0]?'':'ghost')+'" data-a="ddiv" data-k="'+d[0]+'">'+d[1]+' ('+cnt(d[0])+')</button>'}).join('')+'</div>';
   var T=[['reply','Need your reply'],['engaged','Engaged'],['waiting','Waiting on them'],['none','Not contacted'],['camps','Camp invites'],['due','Due this week']];
   var cur=DV||(B.reply.length?'reply':B.due.length?'due':B.engaged.length?'engaged':'none');
   h+='<div class="stats tiles">'+T.map(function(x){return '<button data-a="dash" data-k="'+x[0]+'" class="'+(cur===x[0]?'on':'')+'" aria-pressed="'+(cur===x[0])+'"><b'+(x[0]==='reply'&&B.reply.length?' class="late"':'')+'>'+B[x[0]].length+'</b><span>'+x[1]+'</span></button>'}).join('')+'</div>';
@@ -171,7 +173,7 @@ function week(due){
   var R=B[cur].slice();if(cur!=='due')R.sort(function(a,b){return((b.interest||0)-(a.interest||0))||(a.name<b.name?-1:1)});
   h+='<h3>'+esc(T.filter(function(x){return x[0]===cur})[0][1])+(DD?' · '+DD:'')+' ('+R.length+')</h3>';
   h+=R.length?R.map(function(s){return '<div class="card row" data-a="open" data-id="'+s.id+'" role="button" tabindex="0" style="cursor:pointer"><div class="grow"><b>'+esc(s.name)+'</b> <span class="chip">'+dv(s)+'</span><div class="sub">'+sub[cur](s)+'</div></div><span class="sub">›</span></div>'}).join(''):'<p class="sub">'+empty[cur]+'</p>';
-  if(nk.length)h+='<h3>New schools that wrote to you</h3>'+nk.map(function(d){var x=nd[d],f=x[0],g=d.replace(/\.edu$/,'').split('.').pop();g=g.charAt(0).toUpperCase()+g.slice(1);return '<div class="card"><b>'+esc(d)+'</b> <span class="chip">'+x.length+' email'+(x.length>1?'s':'')+'</span><div class="sub">From '+esc(f.sender)+' · '+short(f.on_date)+'</div><div>'+esc(f.subject)+'</div><details class="msg" data-nw="'+f.id+'"><summary>Read the email</summary><div class="body">Loading…</div></details>'+(ro?'':'<div class="row" style="margin-top:8px"><input class="grow" aria-label="School name" data-nn="'+esc(d)+'" value="'+esc(g)+'" style="min-width:120px"><select aria-label="Division" data-nd="'+esc(d)+'" style="width:auto"><option>D1</option><option>D2</option><option>D3</option></select><button class="sm" data-a="adopt" data-k="'+esc(d)+'">Add to my list</button><button class="sm ghost" data-a="ignew" data-k="'+esc(d)+'">Ignore</button></div>')+'</div>'}).join('');
+  if(nk.length)h+='<h3>New schools that wrote to you</h3>'+nk.map(function(d){var x=nd[d],f=x[0],c=CM[d];return '<div class="card"><b>'+esc(c?c.name:d)+'</b> '+(c?'<span class="chip">'+c.division+(c.conference?' · '+esc(c.conference):'')+'</span>':'<span class="chip a">Division not confirmed</span>')+'<div class="sub">'+(c?esc(d)+' · ':'')+x.length+' email'+(x.length>1?'s':'')+' · latest from '+esc(who({note:f.sender}))+', '+short(f.on_date)+'</div><div>'+esc(f.subject)+'</div><details class="msg" data-nw="'+f.id+'"><summary>Read the email</summary><div class="body">Loading…</div></details>'+(ro?'':'<div class="row" style="margin-top:8px">'+(c?'':'<input class="grow" aria-label="School name" data-nn="'+esc(d)+'" placeholder="School name" style="min-width:120px">')+'<button class="sm" data-a="adopt" data-k="'+esc(d)+'">Add to my list</button><button class="sm ghost" data-a="ignew" data-k="'+esc(d)+'">Ignore</button></div>'+(c?'':'<p class="sub">This school is not in the app\'s directory yet. Add it and its division shows as TBD until it is looked up.</p>'))+'</div>'}).join('');
 
   if(mb.length)h+='<h3>Sort this email</h3>'+mb.map(function(e){var s=school(e.school_id),p=String(e.note||'').split(' | ');return '<div class="card"><b>'+esc(s?s.name:'')+'</b> <span class="sub">'+nice(e.on_date)+'</span><div class="sub">From '+esc(p[0])+'</div><div>'+esc(p.slice(1).join(' | '))+'</div>'+(ro?'':'<div class="row" style="margin-top:8px"><button class="sm" data-a="mby" data-k="reply" data-id="'+e.id+'">Personal</button><button class="sm ghost" data-a="mby" data-k="camp_invite" data-id="'+e.id+'">Camp invite</button><button class="sm ghost" data-a="mby" data-k="marketing" data-id="'+e.id+'">Marketing</button></div>')+'</div>'}).join('');
   var camps=S.filter(function(s){return s.camp_date&&s.camp_date>=t&&s.camp_status!=='skip'}).sort(function(a,b){return a.camp_date<b.camp_date?-1:1});
@@ -183,7 +185,7 @@ function week(due){
   h+='<h3>Coach activity</h3>';
   h+=clicks.length?clicks.map(function(e){var s=school(e.school_id);return '<div class="card row"><div class="grow"><b>'+esc(s?s.name:'')+'</b><div class="sub">'+(e.kind==='site_visit'?'Opened your website · ':'Opened your film · ')+new Date(e.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'</div></div>'+(s?'<button class="sm ghost" data-a="open" data-id="'+s.id+'">Open</button>':'')+'</div>'}).join(''):'<p class="sub">No school has opened your film or website link yet. Some opens are mail scanners, so treat one open as a hint.</p>';
   if(P.site){var wk=new Date(Date.now()-7*864e5).toISOString(),h7=H.filter(function(x){return x.at>=wk}),tg=h7.filter(function(x){return x.school_id}).length,rf={};h7.forEach(function(x){if(x.school_id)return;var d='direct or unknown';try{if(x.ref)d=new URL(x.ref).hostname.replace(/^www\./,'')}catch(z){}rf[d]=(rf[d]||0)+1});var top=Object.keys(rf).sort(function(a,b){return rf[b]-rf[a]}).slice(0,4).map(function(k){return esc(k)+' ('+rf[k]+')'}).join(', ');h+='<h3>Website visits, last 7 days</h3><div class="card">'+(H.length?'<b>'+h7.length+' visits</b><div class="sub">'+tg+' from a link in one of your emails, so you know the school. '+(h7.length-tg)+' anonymous'+(top?': '+top:'')+'.</div>':'<span class="sub">No visits recorded. Add the tracking snippet to your website from Profile.</span>')+'</div>'}
-  var dl=Math.round((new Date('2027-06-15T12:00:00')-new Date(t+'T12:00:00'))/864e5);if(dl>0)h+='<div class="note" style="margin-top:14px">'+dl+' days until June 15, 2027, the first day a Division I coach can reply with recruiting talk. Until then, silence from a D1 school is normal. Camps are the exception. D2 opens the same day. D3 coaches can write back now.</div>';
+  h+='<div class="note" style="margin-top:14px">Until June 15, 2027, silence from a Division I or II school is normal. Camps are the exception. D3 coaches can write back now.</div>';
   return h;
 }
 
@@ -265,7 +267,7 @@ document.addEventListener('click',async function(e){
   if(a==='refresh'){t.disabled=true;await load();toast('Up to date');return}
   if(a==='dash'){DV=t.dataset.k;render();return}
   if(a==='ddiv'){DD=t.dataset.k;render();return}
-  if(a==='adopt'){var dm=t.dataset.k,ni=document.querySelector('[data-nn="'+dm+'"]'),di=document.querySelector('[data-nd="'+dm+'"]'),nm2=ni?ni.value.trim():'';if(!nm2){toast('Type the school name first.');return}r=await sb.rpc('gk_new_adopt',{dom:dm,nm:nm2});if(r.error||!r.data){toast(r.error?r.error.message:'Could not add that school.');return}if(di&&di.value!=='D1')await sb.from('gk_schools').update({tier:di.value}).eq('id',r.data);sel=r.data;tab='schools';await load();toast('Added to your list');return}
+  if(a==='adopt'){var dm=t.dataset.k,ni=document.querySelector('[data-nn="'+dm+'"]'),nm2=ni?ni.value.trim():'';if(ni&&!nm2){toast('Type the school name first.');return}t.disabled=true;r=await sb.rpc('gk_new_adopt',{dom:dm,nm:nm2});if(r.error||!r.data){t.disabled=false;toast(r.error?r.error.message:'Could not add that school.');return}sel=r.data;tab='schools';await load();toast('Added to your list');return}
   if(a==='ignew'){r=await sb.from('gk_new').update({status:'ignored'}).eq('domain',t.dataset.k);if(r.error){toast(r.error.message);return}N=N.filter(function(x){return x.domain!==t.dataset.k});render();toast('Ignored. Mail from that school stays out of the app.');return}
   if(a==='back'){sel=null;render();return}
   if(ro)return;
