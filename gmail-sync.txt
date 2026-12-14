@@ -8,6 +8,14 @@ var API = 'https://wxfychehczvlsepgghnv.supabase.co/rest/v1/rpc/';
 var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4ZnljaGVoY3p2bHNlcGdnaG52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4ODQxNDQsImV4cCI6MjEwNjQ2MDE0NH0.3qKTURaURP9CZLDt6yyiheIRn5tGKL16w3E59lwk_c8';
 var STAGE = {none:'Not contacted',emailed:'Emailed',followed:'Followed up',replied:'Coach replied',camp:'Camp',call:'Call or visit',offer:'Offer'};
 
+// Run this once. It sets the timers and does the first sync.
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('tick').timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger('digest').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(17).create();
+  tick(true);
+}
+
 function rpc(name, body) {
   var r = UrlFetchApp.fetch(API + name, {method:'post', contentType:'application/json',
     headers:{apikey:KEY, Authorization:'Bearer ' + KEY}, payload:JSON.stringify(body), muteHttpExceptions:true});
@@ -17,12 +25,9 @@ function rpc(name, body) {
   return d;
 }
 
-// Run this once. It sets the timers and does the first sync.
-function setup() {
-  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('tick').timeBased().everyMinutes(5).create();
-  ScriptApp.newTrigger('digest').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(17).create();
-  tick(true);
+// Plain text of one message, capped so a long newsletter cannot bloat the app.
+function text(m) {
+  try { return String(m.getPlainBody() || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 12000); } catch (e) { return ''; }
 }
 
 function addresses(s) {
@@ -32,17 +37,24 @@ function addresses(s) {
 
 // Sorts one incoming message: a personal reply, a camp invite, marketing, or unsure.
 function classify(m, c) {
-  var subj = String(m.getSubject() || ''), body = '', bulk = false;
+  var subj = String(m.getSubject() || ''), body = '', bulk = false, from = String(m.getFrom() || '');
+  if (/admission|enrollment|financial aid/i.test(from)) return 'marketing';
   try { body = String(m.getPlainBody() || '').slice(0, 4000); } catch (e) {}
   try { bulk = !!m.getHeader('List-Unsubscribe') || /bulk|list/i.test(m.getHeader('Precedence') || ''); } catch (e) {}
   if (!bulk) bulk = /unsubscribe|manage (your )?(email )?preferences|update your preferences|view (this email )?in (your |a )?browser/i.test(body);
-  var camp = /\bcamps?\b|\bclinics?\b|\bid (day|camp|clinic|event|session)s?\b|prospect (day|camp)|showcase/i.test(subj + '\n' + body);
+  var re = /\bcamps?\b|\bclinics?\b|\bid (day|camp|clinic|event|session)s?\b|prospect (day|camp)|showcase/i;
+  var camp = re.test(subj + '\n' + body), campSubj = re.test(subj);
   if (bulk) return camp ? 'camp_invite' : 'marketing';
-  var named = c.names.some(function (n) { return new RegExp('\\b' + n.replace(/[^a-z0-9]/gi, '.') + '\\b', 'i').test(body); });
-  if (c.inThread || named) return 'reply';
+  if (c.inThread) return campSubj ? 'camp_invite' : 'reply';
   if (camp) return 'camp_invite';
-  return c.known ? 'reply' : 'maybe';
+  var named = c.names.some(function (n) { return new RegExp('\\b' + n.replace(/[^a-z0-9]/gi, '.') + '\\b', 'i').test(body); });
+  return (named || c.known) ? 'reply' : 'maybe';
 }
+
+function inDoms(addr, doms) {
+  return doms.some(function (x) { return new RegExp('[@.]' + x.replace(/\./g, '\\.') + '$').test(addr); });
+}
+function emails(str) { return String(str || '').toLowerCase().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) || []; }
 
 function scan(schools, ignore, me, days) {
   var mine = Session.getActiveUser().getEmail().toLowerCase(), out = [], seen = {};
@@ -51,16 +63,20 @@ function scan(schools, ignore, me, days) {
   function add(s, m, dir) {
     seen[m.getId()] = 1;
     out.push({school_id:s.id, msg_id:m.getId(), dir:dir, from:String(m.getFrom() || '').slice(0, 100),
-      date:Utilities.formatDate(m.getDate(), tz, 'yyyy-MM-dd'), subject:String(m.getSubject() || '').slice(0, 120)});
+      date:Utilities.formatDate(m.getDate(), tz, 'yyyy-MM-dd'), subject:String(m.getSubject() || '').slice(0, 120), body:text(m)});
   }
-  function each(s, query, isKnown, inDomain) {
+  function each(s, query, isKnown, inDomain, doms) {
     GmailApp.search(query, 0, 20).forEach(function (th) {
       var ms = th.getMessages();
       var started = ms.some(function (m) { return !m.isDraft() && m.getFrom().toLowerCase().indexOf(mine) >= 0; });
       ms.forEach(function (m) {
         if (m.isDraft() || seen[m.getId()]) return;
         var from = m.getFrom().toLowerCase();
-        if (from.indexOf(mine) >= 0) { if (!inDomain) add(s, m, 'sent'); return; }
+        if (from.indexOf(mine) >= 0) {
+          var to = emails(m.getTo() + ' ' + m.getCc()).filter(function (x) { return !/admission|enroll|finaid/.test(x); });
+          if (!inDomain || to.some(function (x) { return inDoms(x, doms); })) add(s, m, 'sent');
+          return;
+        }
         if (ignore.some(function (x) { return x && from.indexOf(x) >= 0; })) return;
         if (inDomain && !inDomain(from)) return;
         add(s, m, classify(m, {inThread:started, known:isKnown(from), names:names}));
@@ -79,10 +95,38 @@ function scan(schools, ignore, me, days) {
     }
     var doms = String(s.domain || '').toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean);
     if (doms.length) {
-      each(s, '{' + doms.map(function (x) { return 'from:' + x; }).join(' ') + '} newer_than:' + days + 'd -in:chats', known, function (from) {
-        return doms.some(function (x) { return new RegExp('[@.]' + x.replace(/\./g, '\\.') + '>?\\s*$').test(from); });
-      });
+      each(s, '{' + doms.map(function (x) { return 'from:' + x + ' to:' + x; }).join(' ') + '} newer_than:' + days + 'd -in:chats', known, function (from) {
+        return emails(from).some(function (x) { return inDoms(x, doms); });
+      }, doms);
     }
+  });
+  return out;
+}
+
+// Soccer mail from colleges that are not on the list. These land in "New schools" in the app.
+function fresh(schools, ignore, me, days) {
+  var mine = Session.getActiveUser().getEmail().toLowerCase(), tz = Session.getScriptTimeZone(), out = [], doms = [];
+  schools.forEach(function (s) {
+    String(s.domain || '').toLowerCase().split(',').forEach(function (x) { if (x.trim()) doms.push(x.trim()); });
+    addresses(s).forEach(function (x) { doms.push(x.split('@')[1]); });
+  });
+  var names = String((me && me.name) || '').split(/\s+/).filter(function (x) { return x.length > 2; });
+  var q = 'from:edu {soccer goalkeeper keeper "id camp" "id clinic" "prospect day" recruiting} newer_than:' + days + 'd -in:chats';
+  GmailApp.search(q, 0, 40).forEach(function (th) {
+    var ms = th.getMessages();
+    var started = ms.some(function (m) { return !m.isDraft() && m.getFrom().toLowerCase().indexOf(mine) >= 0; });
+    ms.forEach(function (m) {
+      if (m.isDraft()) return;
+      var from = m.getFrom().toLowerCase(), a = emails(from)[0];
+      if (!a || from.indexOf(mine) >= 0 || !/\.edu$/.test(a)) return;
+      if (ignore.some(function (x) { return x && from.indexOf(x) >= 0; })) return;
+      var host = a.split('@')[1], dom = host.split('.').slice(-2).join('.');
+      if (inDoms('@' + host, doms)) return;
+      var kind = classify(m, {inThread:started, known:false, names:names});
+      if (kind === 'marketing') return;
+      out.push({msg_id:m.getId(), domain:dom, dir:kind, from:String(m.getFrom() || '').slice(0, 100),
+        date:Utilities.formatDate(m.getDate(), tz, 'yyyy-MM-dd'), subject:String(m.getSubject() || '').slice(0, 120), body:text(m)});
+    });
   });
   return out;
 }
@@ -120,14 +164,19 @@ function games(calId) {
 }
 
 function tick(force) {
-  var data = rpc('gk_sync_pull', {tok:TOKEN}), out = {drafts:[], contacts:[]};
+  var data = rpc('gk_sync_pull', {tok:TOKEN}), out = {drafts:[], contacts:[], fresh:[]};
   data.drafts.forEach(function (d) {
     try { GmailApp.createDraft(d.to, d.subject, d.body, d.cc ? {cc:d.cc} : {}); out.drafts.push({id:d.id, ok:true}); }
     catch (e) { out.drafts.push({id:d.id, ok:false}); }
   });
   var props = PropertiesService.getUserProperties(), last = Number(props.getProperty('scan')) || 0, now = Date.now();
   var due = force === true || now - last > 3600000;
-  if (due) { out.contacts = scan(data.schools, data.ignore || [], data.me || {}, last ? 4 : 90); props.setProperty('scan', String(now)); }
+  if (due) {
+    var days = (last && props.getProperty('v2')) ? 4 : 90;
+    out.contacts = scan(data.schools, data.ignore || [], data.me || {}, days);
+    try { out.fresh = fresh(data.schools, data.ignore || [], data.me || {}, days); } catch (e) {}
+    props.setProperty('scan', String(now)); props.setProperty('v2', '1');
+  }
   if (due || out.drafts.length) rpc('gk_sync_push', {tok:TOKEN, payload:out});
   if (due) { var g = null; try { g = games(data.cal); } catch (e) {} if (g) rpc('gk_sync_fixtures', {tok:TOKEN, fixtures:g}); }
 }
