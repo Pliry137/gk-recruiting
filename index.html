@@ -6,15 +6,15 @@
 <meta name="robots" content="noindex">
 <title>GK Recruiting</title>
 <style>
-:root{--bg:#f4f6f3;--card:#fff;--ink:#14201a;--mute:#5d6b63;--line:#d5dcd7;--acc:#0f6b4a;--on:#fff;--warn:#b4531a;--red:#b3261e;--g:#d9f0e3;--y:#f6ecc3;--r:#f6d9d6}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1511;--card:#17211b;--ink:#e8efe9;--mute:#9baba1;--line:#2b3a31;--acc:#4fc590;--on:#07140d;--warn:#e89a62;--red:#ef8a82;--g:#1d3a2c;--y:#3d3718;--r:#45211e;color-scheme:dark}}
+:root{--bg:#eaf4fd;--card:#fff;--hd:#bfe0fa;--ink:#0f2233;--mute:#4f6475;--line:#c5dcee;--acc:#1668ad;--on:#fff;--warn:#b4531a;--red:#b3261e;--g:#d9f0e3;--y:#f6ecc3;--r:#f6d9d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0a141d;--card:#12202d;--hd:#17354d;--ink:#e6f0f8;--mute:#93a9bb;--line:#24394b;--acc:#7cc4f5;--on:#06131d;--warn:#e89a62;--red:#ef8a82;--g:#1d3a2c;--y:#3d3718;--r:#45211e;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 0}
+header{position:sticky;top:0;z-index:2;background:var(--hd);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 0}
 header b{font-size:18px}
 nav{display:flex;gap:4px;margin-top:6px}
-nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:8px 2px;font:inherit;font-weight:600;border-radius:0}
-nav button.on{color:var(--acc);border-color:var(--acc)}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--ink);opacity:.75;padding:8px 2px;font:inherit;font-weight:600;border-radius:0}
+nav button.on{color:var(--ink);opacity:1;border-color:var(--acc)}
 main{max-width:760px;margin:0 auto;padding:16px 16px 80px}
 h1{font-size:28px;margin:0 0 4px}h2{font-size:22px;margin:8px 0}h3{font-size:14px;margin:18px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
@@ -37,7 +37,8 @@ a{color:var(--acc)}
 .note{border-left:4px solid var(--acc);background:var(--card);padding:8px 12px;border-radius:4px;font-size:14px;margin-bottom:12px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font-size:22px}
 .stats span{font-size:12px;color:var(--mute)}
-.tiles{grid-template-columns:repeat(3,1fr)}.tiles button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-weight:400;min-height:64px}.tiles button.on{border:2px solid var(--acc)}.tiles span{display:block}
+.tiles{grid-template-columns:repeat(3,1fr)}.tiles button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-weight:400;min-height:64px}.tiles button.on{border:2px solid var(--acc);background:var(--hd)}
+label.ck{display:flex;gap:8px;align-items:center;margin-top:10px}label.ck input{width:auto;margin:0}.tiles span{display:block}
 .auth{max-width:380px;margin:12vh auto 0}.auth button{width:100%;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 #toast.on{opacity:1}
@@ -63,6 +64,7 @@ var PF=[['name','Full name'],['year','Class year'],['height','Height'],['club','
 var SUBJ='GK, {{year}}, {{club}}, {{name}}';
 var BODY='{{coach}},\n\nMy name is {{name}}, a {{year}} goalkeeper for {{club}}. {{why}}\n\n{{facts}}\n\nFilm: {{video}}\n\nWhere to see me play:\n{{schedule}}\n\nMy club coach, {{clubcoach}}, can be reached at {{clubcontact}}.\n\nThank you for your time,\n{{name}}\n{{phone}}\n{{email}}\n{{site}}';
 var OPT={facts:1,phone:1,email:1,site:1,schedule:1};
+var CAMP=[['','Undecided'],['considering','Considering'],['going','Going'],['attended','Attended'],['skip','Not going']];
 var TIER={Reach:0,Target:1,Academic:2,D2:3,D3:4};
 var THEIR=[['none','Nothing yet'],['camp_invite','Camp invite or form reply'],['personal','Personal reply'],['strong','Call, visit or offer talk']];
 var CK=['email_sent','follow_up','reply','camp','call'];
@@ -104,7 +106,7 @@ function dv(s){return s.tier==='D3'?'D3':s.tier==='D2'?'D2':'D1'}
 function ago(d){var n=Math.round((new Date(today()+'T12:00:00')-new Date(d+'T12:00:00'))/864e5);return n<=0?'today':n===1?'yesterday':n+' days ago'}
 function lastOf(s,kinds){return E.filter(function(e){return e.school_id===s.id&&kinds.indexOf(e.kind)>=0}).sort(function(a,b){return a.on_date<b.on_date?1:a.on_date>b.on_date?-1:0})[0]}
 function who(e){return String(e.note||'').split(' | ')[0].replace(/<.*?>/g,'').replace(/"/g,'').trim()||'A coach'}
-function buckets(L){var o={reply:[],engaged:[],waiting:[],none:[],camps:[]};L.forEach(function(s){if(s.stage==='dropped')return;var r=lastOf(s,['reply']),m=lastOf(s,['email_sent','follow_up']);var eng=['replied','camp','call','offer'].indexOf(s.stage)>=0||s.their_interest==='personal'||s.their_interest==='strong';if(r&&(!m||m.on_date<r.on_date))o.reply.push(s);if(eng)o.engaged.push(s);else if(s.stage==='emailed'||s.stage==='followed')o.waiting.push(s);else o.none.push(s);if(s.their_interest==='camp_invite')o.camps.push(s)});return o}
+function buckets(L){var o={reply:[],engaged:[],waiting:[],none:[],camps:[]};L.forEach(function(s){if(s.stage==='dropped')return;var r=lastOf(s,['reply']),m=lastOf(s,['email_sent','follow_up']);var eng=['replied','camp','call','offer'].indexOf(s.stage)>=0||s.their_interest==='personal'||s.their_interest==='strong';if(r&&(!m||m.on_date<r.on_date))o.reply.push(s);if(eng)o.engaged.push(s);else if(s.stage==='emailed'||s.stage==='followed')o.waiting.push(s);else o.none.push(s);if(s.their_interest==='camp_invite'||s.camp_date||s.camp_status)o.camps.push(s)});return o}
 function dueList(){var lim=plus(7);return S.filter(function(s){return s.stage!=='dropped'&&s.next_touch&&s.next_touch<=lim}).sort(function(a,b){return a.next_touch<b.next_touch?-1:1})}
 
 function render(){
@@ -126,18 +128,22 @@ function week(due){
   var mv=[];
   if(!P.video)mv.push(['tab','profile','Add a highlight video link in Profile. Every email goes out with no film until you do.']);
   B.reply.slice().sort(function(a,b){return lastOf(a,['reply']).on_date<lastOf(b,['reply']).on_date?-1:1}).slice(0,2).forEach(function(s){var r=lastOf(s,['reply']);mv.push(['open',s.id,'Reply to '+s.name+'. '+who(r)+' wrote '+ago(r.on_date)+'.'])});
+  var qs=L.filter(function(s){return s.stage!=='none'&&s.stage!=='dropped'&&!s.q_done});
+  if(qs.length)mv.push(['open',qs[0].id,'Fill out the recruiting questionnaire for '+qs[0].name+(qs.length>1?' and '+(qs.length-1)+' more you have contacted':'')+'.']);
+  var und=B.camps.filter(function(s){return !s.camp_status});
+  if(und.length)mv.push(['dash','camps','Decide on '+und.length+' camp invite'+(und.length>1?'s':'')+': going or not.']);
   if(nk.length)mv.push(['',null,nk.length+(nk.length>1?' schools':' school')+' not on your list wrote to you. Review below.']);
   if(mb.length)mv.push(['',null,'Sort '+mb.length+' school email'+(mb.length>1?'s':'')+' below.']);
   B.due.filter(function(s){return s.next_touch<t&&B.reply.indexOf(s)<0}).slice(0,1).forEach(function(s){mv.push(['open',s.id,'Follow up with '+s.name+'. Overdue since '+nice(s.next_touch)+'.'])});
   var top=B.none.filter(function(s){return s.interest>0}).sort(function(a,b){return b.interest-a.interest})[0];
   if(top)mv.push(['open',top.id,'Send a first email to '+top.name+', your highest rated school with no contact.']);else if(B.none.length)mv.push(['tab','schools','Rate the schools you care about most so this page can tell you who to email first.']);
   if(!P.cal&&!(P.fixtures||[]).length)mv.push(['tab','profile','Add the Google Calendar ID in Profile so emails list your games.']);
-  if(mv.length)h+='<h3>Next moves</h3><div class="card">'+mv.slice(0,4).map(function(m,i){return '<div class="row" style="padding:4px 0"><div class="grow">'+(i+1)+'. '+esc(m[2])+'</div>'+(m[0]==='open'?'<button class="sm ghost" data-a="open" data-id="'+m[1]+'">Open</button>':m[0]==='tab'?'<button class="sm ghost" data-a="tab" data-k="'+m[1]+'">Go</button>':'')+'</div>'}).join('')+'</div>';
+  if(mv.length)h+='<h3>Next moves</h3><div class="card">'+mv.slice(0,5).map(function(m,i){return '<div class="row" style="padding:4px 0"><div class="grow">'+(i+1)+'. '+esc(m[2])+'</div>'+(m[0]==='open'?'<button class="sm ghost" data-a="open" data-id="'+m[1]+'">Open</button>':m[0]==='tab'?'<button class="sm ghost" data-a="tab" data-k="'+m[1]+'">Go</button>':m[0]==='dash'?'<button class="sm ghost" data-a="dash" data-k="'+m[1]+'">Show</button>':'')+'</div>'}).join('')+'</div>';
   var sub={reply:function(s){var r=lastOf(s,['reply']);return esc(who(r))+' wrote '+ago(r.on_date)+'. No answer from you logged since.'},
     engaged:function(s){var c=contacts(s);return esc(lab(STAGES,s.stage))+(c.last?' · last contact '+short(c.last.on_date):'')},
     waiting:function(s){var m=lastOf(s,['email_sent','follow_up']);return(m?'You emailed '+ago(m.on_date):esc(lab(STAGES,s.stage)))+(s.next_touch?' · follow up '+short(s.next_touch):'')},
     none:function(s){return esc(s.tier)+(s.interest?' · '+'★'.repeat(s.interest):' · not rated')},
-    camps:function(s){var c=lastOf(s,['camp_invite']);return c?esc(String(c.note||'').split(' | ').slice(1).join(' | '))+' · '+short(c.on_date):'Camp invite'},
+    camps:function(s){var c=lastOf(s,['camp_invite']);return '<b>'+esc(lab(CAMP,s.camp_status||''))+'</b>'+(s.camp_date?' · '+short(s.camp_date):'')+(s.camp_cost!=null?' · $'+s.camp_cost:'')+(c?' · '+esc(String(c.note||'').split(' | ').slice(1).join(' | ')):'')},
     due:function(s){return esc(lab(STAGES,s.stage))+' · <span class="'+(s.next_touch<t?'late':'')+'">'+(s.next_touch<t?'Overdue since ':'Due ')+nice(s.next_touch)+'</span>'}};
   var empty={reply:'No coach is waiting on an answer from you.',engaged:'No school has replied personally yet.',waiting:'No emails out waiting for an answer.',none:'Every school here has been contacted.',camps:'No camp invites yet.',due:'Nothing due this week.'};
   var R=B[cur].slice();if(cur!=='due')R.sort(function(a,b){return((b.interest||0)-(a.interest||0))||(a.name<b.name?-1:1)});
@@ -146,8 +152,11 @@ function week(due){
   if(nk.length)h+='<h3>New schools that wrote to you</h3>'+nk.map(function(d){var x=nd[d],f=x[0],g=d.replace(/\.edu$/,'').split('.').pop();g=g.charAt(0).toUpperCase()+g.slice(1);return '<div class="card"><b>'+esc(d)+'</b> <span class="chip">'+x.length+' email'+(x.length>1?'s':'')+'</span><div class="sub">From '+esc(f.sender)+' · '+short(f.on_date)+'</div><div>'+esc(f.subject)+'</div><details class="msg" data-nw="'+f.id+'"><summary>Read the email</summary><div class="body">Loading…</div></details>'+(ro?'':'<div class="row" style="margin-top:8px"><input class="grow" aria-label="School name" data-nn="'+esc(d)+'" value="'+esc(g)+'" style="min-width:120px"><select aria-label="Division" data-nd="'+esc(d)+'" style="width:auto"><option>D1</option><option>D2</option><option>D3</option></select><button class="sm" data-a="adopt" data-k="'+esc(d)+'">Add to my list</button><button class="sm ghost" data-a="ignew" data-k="'+esc(d)+'">Ignore</button></div>')+'</div>'}).join('');
 
   if(mb.length)h+='<h3>Sort this email</h3>'+mb.map(function(e){var s=school(e.school_id),p=String(e.note||'').split(' | ');return '<div class="card"><b>'+esc(s?s.name:'')+'</b> <span class="sub">'+nice(e.on_date)+'</span><div class="sub">From '+esc(p[0])+'</div><div>'+esc(p.slice(1).join(' | '))+'</div>'+(ro?'':'<div class="row" style="margin-top:8px"><button class="sm" data-a="mby" data-k="reply" data-id="'+e.id+'">Personal</button><button class="sm ghost" data-a="mby" data-k="camp_invite" data-id="'+e.id+'">Camp invite</button><button class="sm ghost" data-a="mby" data-k="marketing" data-id="'+e.id+'">Marketing</button></div>')+'</div>'}).join('');
-  var camps=S.filter(function(s){return s.camp_date&&s.camp_date>=t}).sort(function(a,b){return a.camp_date<b.camp_date?-1:1});
-  h+='<h3>Camps coming up</h3>'+(camps.length?camps.map(function(s){return '<div class="card row"><div class="grow"><b>'+esc(s.name)+'</b><div class="sub">'+nice(s.camp_date)+(s.camp_info?' · '+esc(s.camp_info):'')+'</div></div><button class="sm ghost" data-a="open" data-id="'+s.id+'">Open</button></div>'}).join(''):'<p class="sub">No camps saved. Camps are the one place a D1 coach can talk to you before June 15.</p>');
+  var camps=S.filter(function(s){return s.camp_date&&s.camp_date>=t&&s.camp_status!=='skip'}).sort(function(a,b){return a.camp_date<b.camp_date?-1:1});
+  var go=S.filter(function(s){return s.camp_status==='going'||s.camp_status==='attended'}),sum=go.reduce(function(a,s){return a+(s.camp_cost||0)},0);
+  h+='<h3>Camps coming up</h3>'+(go.length?'<p class="sub">'+go.length+' camp'+(go.length>1?'s':'')+' going or attended, $'+sum+' in fees.</p>':'')+(camps.length?camps.map(function(s){return '<div class="card row"><div class="grow"><b>'+esc(s.name)+'</b> <span class="chip">'+esc(lab(CAMP,s.camp_status||''))+'</span><div class="sub">'+nice(s.camp_date)+(s.camp_cost!=null?' · $'+s.camp_cost:'')+(s.camp_info?' · '+esc(s.camp_info):'')+'</div></div><button class="sm ghost" data-a="open" data-id="'+s.id+'">Open</button></div>'}).join(''):'<p class="sub">No camps saved. Camps are the one place a D1 coach can talk to you before June 15.</p>');
+  if(!ro){var BA=buckets(S),sent=S.filter(function(s){return s.stage!=='none'&&s.stage!=='dropped'});
+    h+='<h3>Send a results update</h3><details class="card"><summary><b>Write one update, queue a draft for each school</b></summary>'+(SY?'<label style="margin-top:10px">What happened, in one or two sentences<textarea id="ut" placeholder="EDP Winter Showcase: started all 3 games, 2 clean sheets, 11 saves."></textarea></label><label>New film link (optional)<input id="uf" type="url" placeholder="https://"></label><label>Send to<select id="ua"><option value="engaged">Schools that replied personally ('+BA.engaged.length+')</option><option value="sent">Every school you have emailed ('+sent.length+')</option></select></label><button data-a="qupd" style="margin-top:10px">Queue drafts in Gmail</button><p class="sub">One draft per school lands in Gmail. You read and send each one. Schools with no coach email are skipped.</p>':'<p class="sub">Connect Gmail in Profile first. The update is created as drafts there.</p>')+'</details>'}
   var clicks=E.filter(function(e){return e.kind==='film_click'||e.kind==='site_visit'}).slice(0,8);
   h+='<h3>Coach activity</h3>';
   h+=clicks.length?clicks.map(function(e){var s=school(e.school_id);return '<div class="card row"><div class="grow"><b>'+esc(s?s.name:'')+'</b><div class="sub">'+(e.kind==='site_visit'?'Opened your website · ':'Opened your film · ')+new Date(e.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'</div></div>'+(s?'<button class="sm ghost" data-a="open" data-id="'+s.id+'">Open</button>':'')+'</div>'}).join(''):'<p class="sub">No school has opened your film or website link yet. Some opens are mail scanners, so treat one open as a hint.</p>';
@@ -167,6 +176,15 @@ function list(){
 
 function fxd(f){return f.e&&f.e!==f.d?short(f.d)+' to '+nice(f.e):nice(f.d)+(f.t?', '+f.t:'')}
 function fixtures(){var t=today();return(P.fixtures||[]).filter(function(f){return(f.e||f.d)>=t}).sort(function(a,b){return a.d<b.d?-1:1})}
+function updraft(s,txt,film){
+  var fx=fixtures().slice(0,4).map(function(f){return fxd(f)+': '+f.o+(f.w?' ('+f.w+')':'')}).join('\n');
+  var site=P.site?'https://'+String(P.site).replace(/^https?:\/\//i,'').replace(/\/+$/,'')+'/?s='+s.link_token:'';
+  var vid=film||(P.video?(P.link==='direct'?P.video:location.origin+'/v/'+s.link_token):'');
+  var b=[(s.coach_name?'Coach '+s.coach_name:'Coach')+',','','A quick update since my last email. '+txt];
+  if(vid)b.push('',(film?'New film: ':'Film: ')+vid);
+  if(fx){b.push('','Where to see me next:',fx);if(P.jersey&&P.club)b.push('Look for #'+String(P.jersey).replace(/^#/,'')+' in goal for '+P.club+'.')}
+  b.push('','Thank you,');[P.name,P.phone,P.email,site].forEach(function(x){if(x)b.push(x)});
+  return{subject:'Update: '+draft(s).subject,body:b.join('\n')}}
 function draft(s){
   var fx=fixtures().slice(0,4).map(function(f){return fxd(f)+': '+f.o+(f.w?' ('+f.w+')':'')}).join('\n');
   var v={};for(var k in P)v[k]=P[k];
@@ -185,7 +203,7 @@ function detail(s){
   var h='<button class="ghost sm" data-a="back">← All schools</button><h2>'+esc(s.name)+'</h2><p class="sub">'+esc(s.tier)+(s.conference?' · '+esc(s.conference):'')+'</p>';
   var c=contacts(s);h+='<div class="stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"><div><b style="font-size:16px">'+(c.n?short(c.first.on_date):'None')+'</b><span>First contact</span></div><div><b style="font-size:16px">'+(c.n?short(c.last.on_date):'None')+'</b><span>Last contact'+(c.n?': '+esc(lab(KINDS,c.last.kind)):'')+'</span></div><div><b style="font-size:16px">'+(s.next_touch?short(s.next_touch):'Not set')+'</b><span>Next touch</span></div></div>';
   if(s.coaches||s.roster_url||s.gks!=null)h+='<div class="card">'+(s.coaches?'<b>Staff on the roster page</b><div class="sub">'+esc(s.coaches)+'</div>':'')+(s.roster_url?'<div style="margin-top:8px"><a href="'+esc(s.roster_url)+'" target="_blank" rel="noopener">Open roster page</a></div>':'')+(s.gks!=null?'<details style="margin-top:8px"><summary class="sub">Goalkeepers on the 2026 roster ('+s.gks+')</summary><div class="sub" style="margin-top:4px">'+esc(s.keepers)+'</div></details>':'')+'</div>';
-  h+='<div class="card" data-id="'+s.id+'"><div class="grid"><label>Coach last name<input data-f="coach_name" value="'+esc(s.coach_name)+'"'+dis()+'></label><label>Coach email<input data-f="coach_email" type="email" value="'+esc(s.coach_email)+'"'+dis()+'></label><label>Stage<select data-f="stage"'+dis()+'>'+opts(STAGES,s.stage)+'</select></label><label>Next touch<input data-f="next_touch" type="date" value="'+esc(s.next_touch)+'"'+dis()+'></label><label>My interest in them<select data-f="interest"'+dis()+'>'+opts([[0,'Not rated'],[1,'★'],[2,'★★'],[3,'★★★'],[4,'★★★★'],[5,'★★★★★']],s.interest)+'</select></label><label>Their interest in me<select data-f="their_interest"'+dis()+'>'+opts(THEIR,s.their_interest)+'</select></label><label>Camp or ID clinic date<input data-f="camp_date" type="date" value="'+esc(s.camp_date)+'"'+dis()+'></label><label>School email domain<input data-f="domain" value="'+esc(s.domain)+'" placeholder="school.edu"'+dis()+'></label><label>Camp details<input data-f="camp_info" value="'+esc(s.camp_info)+'"'+dis()+'></label></div><label>Why this school, in one honest line (required before you send)<textarea data-f="why"'+dis()+'>'+esc(s.why)+'</textarea></label><label>Notes<textarea data-f="notes"'+dis()+'>'+esc(s.notes)+'</textarea></label></div>';
+  h+='<div class="card" data-id="'+s.id+'"><div class="grid"><label>Coach last name<input data-f="coach_name" value="'+esc(s.coach_name)+'"'+dis()+'></label><label>Coach email<input data-f="coach_email" type="email" value="'+esc(s.coach_email)+'"'+dis()+'></label><label>Stage<select data-f="stage"'+dis()+'>'+opts(STAGES,s.stage)+'</select></label><label>Next touch<input data-f="next_touch" type="date" value="'+esc(s.next_touch)+'"'+dis()+'></label><label>My interest in them<select data-f="interest"'+dis()+'>'+opts([[0,'Not rated'],[1,'★'],[2,'★★'],[3,'★★★'],[4,'★★★★'],[5,'★★★★★']],s.interest)+'</select></label><label>Their interest in me<select data-f="their_interest"'+dis()+'>'+opts(THEIR,s.their_interest)+'</select></label><label>Camp or ID clinic date<input data-f="camp_date" type="date" value="'+esc(s.camp_date)+'"'+dis()+'></label><label>School email domain<input data-f="domain" value="'+esc(s.domain)+'" placeholder="school.edu"'+dis()+'></label><label>Camp details<input data-f="camp_info" value="'+esc(s.camp_info)+'"'+dis()+'></label><label>Camp cost ($)<input data-f="camp_cost" type="number" min="0" inputmode="numeric" value="'+esc(s.camp_cost)+'"'+dis()+'></label><label>Camp decision<select data-f="camp_status"'+dis()+'>'+opts(CAMP,s.camp_status||'')+'</select></label><label>Recruiting questionnaire link<input data-f="q_url" type="url" value="'+esc(s.q_url)+'" placeholder="Paste the link"'+dis()+'></label></div><label class="ck"><input type="checkbox" data-f="q_done"'+(s.q_done?' checked':'')+dis()+'> Recruiting questionnaire filled out</label><div class="sub"><a href="'+esc(s.q_url&&/^https?:/i.test(s.q_url)?s.q_url:'https://www.google.com/search?q='+encodeURIComponent(s.name+" men's soccer recruiting questionnaire"))+'" target="_blank" rel="noopener">'+(s.q_url?'Open the questionnaire':'Find the questionnaire')+'</a></div><label>Why this school, in one honest line (required before you send)<textarea data-f="why"'+dis()+'>'+esc(s.why)+'</textarea></label><label>Notes<textarea data-f="notes"'+dis()+'>'+esc(s.notes)+'</textarea></label></div>';
   h+='<h3>Draft</h3><div class="card"><div class="sub">Subject</div><div><b id="ds">'+esc(d.subject)+'</b></div><div class="sub" style="margin-top:8px">Body</div><pre id="db">'+esc(d.body)+'</pre>'+(ro?'':'<div class="row" style="margin-top:10px"><button data-a="mail" data-id="'+s.id+'">Open in mail app</button><button class="ghost" data-a="gmail" data-id="'+s.id+'">Open in Gmail</button><button class="ghost" data-a="copy" data-id="'+s.id+'">Copy</button>'+(SY?'<button data-a="qdraft" data-id="'+s.id+'">Put in my Gmail drafts</button>':'')+'</div><div id="dst">'+dstat(s)+'</div><p class="sub">'+(SY?'Gmail is connected. Emails you send to this coach and replies log themselves within the hour.':'Opening a draft does not send it. Send it yourself, then log it below.')+'</p>')+'</div>';
   if(!ro)h+='<h3>Log something</h3><div class="card"><div class="grid"><label>What happened<select id="lk">'+opts(KINDS,'email_sent')+'</select></label><label>Date<input id="ld" type="date" value="'+today()+'"></label></div><label>Note (optional)<input id="ln"></label><button data-a="log" data-id="'+s.id+'" style="margin-top:10px">Add to history</button></div>';
   h+='<h3>History</h3>'+(ev.length?ev.map(function(e){return '<div class="card row"><div class="grow"><b>'+esc(lab(KINDS,e.kind))+'</b> <span class="sub">'+nice(e.on_date)+'</span>'+(e.note&&e.kind!=='film_click'&&e.kind!=='site_visit'?'<div class="sub">'+esc(e.note)+'</div>':'')+(e.msg_id?'<details class="msg" data-ev="'+e.id+'"><summary>Read the email</summary><div class="body">'+'Loading…'+'</div></details>':'')+'</div>'+(ro?'':'<button class="sm ghost" data-a="delev" data-id="'+e.id+'" aria-label="Delete entry">✕</button>')+'</div>'}).join(''):'<p class="sub">Nothing logged yet.</p>');
@@ -237,6 +255,15 @@ document.addEventListener('click',async function(e){
     if(a==='mail')location.href='mailto:'+encodeURIComponent(s.coach_email).replace(/%40/g,'@')+'?subject='+encodeURIComponent(d.subject)+'&body='+encodeURIComponent(d.body)+cc;
     else window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(s.coach_email)+'&su='+encodeURIComponent(d.subject)+'&body='+encodeURIComponent(d.body)+cc,'_blank','noopener');
     return}
+  if(a==='qupd'){
+    var ut=document.getElementById('ut').value.trim(),uf=document.getElementById('uf').value.trim(),ua=document.getElementById('ua').value;
+    if(!ut){toast('Write what happened first.');return}
+    if(uf&&!/^https?:\/\//i.test(uf)){toast('The film link must start with https://');return}
+    var TG=ua==='sent'?S.filter(function(x){return x.stage!=='none'&&x.stage!=='dropped'}):buckets(S).engaged,ok=TG.filter(function(x){return x.coach_email}),nq=0;
+    if(!ok.length){toast(TG.length?'None of those schools has a coach email. Add one on each school page.':'No schools in that group yet.');return}
+    t.disabled=true;
+    for(var qi=0;qi<ok.length;qi++){var ud=updraft(ok[qi],ut,uf);r=await sb.from('gk_drafts').insert({school_id:ok[qi].id,to_email:ok[qi].coach_email,cc:P.cc||null,subject:ud.subject,body:ud.body}).select();if(!r.error&&r.data&&r.data[0]){D.unshift(r.data[0]);nq++}}
+    render();toast('Queued '+nq+' draft'+(nq===1?'':'s')+(TG.length-ok.length?'. Skipped '+(TG.length-ok.length)+' with no coach email.':'. They appear in Gmail within 5 minutes.'));return}
   if(a==='qdraft'){
     var s3=school(id),d3=draft(s3);if(!ready(s3))return;if(!s3.coach_email){toast('Add the coach email first');return}
     r=await sb.from('gk_drafts').insert({school_id:id,to_email:s3.coach_email,cc:P.cc||null,subject:d3.subject,body:d3.body}).select();if(r.error){toast(r.error.message);return}
@@ -269,7 +296,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.mat
 document.addEventListener('input',function(e){var q=e.target.dataset.q;if(!q)return;F[q]=e.target.value;var el=document.getElementById('rows');if(el)el.innerHTML=rows()});
 document.addEventListener('change',async function(e){
   var t=e.target;if(ro)return;
-  if(t.dataset.f){var c=t.closest('[data-id]'),s=c&&school(c.dataset.id);if(!s)return;var v=t.value;if(t.dataset.f==='interest')v=+v;if((t.dataset.f==='next_touch'||t.dataset.f==='camp_date')&&!v)v=null;if(await upd(s,(function(){var p={};p[t.dataset.f]=v;return p})())){toast('Saved');var ds=document.getElementById('ds');if(ds){var dd=draft(s);ds.textContent=dd.subject;document.getElementById('db').textContent=dd.body}}return}
+  if(t.dataset.f){var c=t.closest('[data-id]'),s=c&&school(c.dataset.id);if(!s)return;var v=t.type==='checkbox'?t.checked:t.value;if(t.dataset.f==='interest')v=+v;if(t.dataset.f==='camp_cost')v=v===''?null:Math.max(0,Math.round(+v)||0);if((t.dataset.f==='next_touch'||t.dataset.f==='camp_date')&&!v)v=null;if(await upd(s,(function(){var p={};p[t.dataset.f]=v;return p})())){toast('Saved');var ds=document.getElementById('ds');if(ds){var dd=draft(s);ds.textContent=dd.subject;document.getElementById('db').textContent=dd.body}}return}
   if(t.dataset.p){P[t.dataset.p]=t.value;await saveP()}
 });
 
