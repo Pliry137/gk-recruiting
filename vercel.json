@@ -1,0 +1,1 @@
+{"rewrites":[{"source":"/v/:t","destination":"/api/v?t=:t"}]}

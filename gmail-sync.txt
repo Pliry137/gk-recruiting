@@ -1,0 +1,142 @@
+// GK Recruiting: Gmail sync. Runs inside your own Google account.
+// It creates drafts you queued in the app, logs emails you sent to coaches
+// sorts what schools send back (personal reply, camp invite, marketing),
+// pulls your upcoming games from Google Calendar, and emails you a weekly list. It never sends to a coach.
+var TOKEN = '__TOKEN__';
+var APP = '__APP__';
+var API = 'https://wxfychehczvlsepgghnv.supabase.co/rest/v1/rpc/';
+var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4ZnljaGVoY3p2bHNlcGdnaG52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4ODQxNDQsImV4cCI6MjEwNjQ2MDE0NH0.3qKTURaURP9CZLDt6yyiheIRn5tGKL16w3E59lwk_c8';
+var STAGE = {none:'Not contacted',emailed:'Emailed',followed:'Followed up',replied:'Coach replied',camp:'Camp',call:'Call or visit',offer:'Offer'};
+
+function rpc(name, body) {
+  var r = UrlFetchApp.fetch(API + name, {method:'post', contentType:'application/json',
+    headers:{apikey:KEY, Authorization:'Bearer ' + KEY}, payload:JSON.stringify(body), muteHttpExceptions:true});
+  if (r.getResponseCode() >= 300) throw new Error(name + ' failed: ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
+  var d = JSON.parse(r.getContentText());
+  if (d === null) throw new Error('The app did not recognise this script. Copy a fresh script from Profile in the app.');
+  return d;
+}
+
+// Run this once. It sets the timers and does the first sync.
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('tick').timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger('digest').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(17).create();
+  tick(true);
+}
+
+function addresses(s) {
+  var m = ((s.email || '') + ' ' + (s.staff || '')).toLowerCase().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) || [];
+  return m.filter(function (x, i) { return m.indexOf(x) === i; });
+}
+
+// Sorts one incoming message: a personal reply, a camp invite, marketing, or unsure.
+function classify(m, c) {
+  var subj = String(m.getSubject() || ''), body = '', bulk = false;
+  try { body = String(m.getPlainBody() || '').slice(0, 4000); } catch (e) {}
+  try { bulk = !!m.getHeader('List-Unsubscribe') || /bulk|list/i.test(m.getHeader('Precedence') || ''); } catch (e) {}
+  if (!bulk) bulk = /unsubscribe|manage (your )?(email )?preferences|update your preferences|view (this email )?in (your |a )?browser/i.test(body);
+  var camp = /\bcamps?\b|\bclinics?\b|\bid (day|camp|clinic|event|session)s?\b|prospect (day|camp)|showcase/i.test(subj + '\n' + body);
+  if (bulk) return camp ? 'camp_invite' : 'marketing';
+  var named = c.names.some(function (n) { return new RegExp('\\b' + n.replace(/[^a-z0-9]/gi, '.') + '\\b', 'i').test(body); });
+  if (c.inThread || named) return 'reply';
+  if (camp) return 'camp_invite';
+  return c.known ? 'reply' : 'maybe';
+}
+
+function scan(schools, ignore, me, days) {
+  var mine = Session.getActiveUser().getEmail().toLowerCase(), out = [], seen = {};
+  var tz = Session.getScriptTimeZone();
+  var names = String((me && me.name) || '').split(/\s+/).filter(function (x) { return x.length > 2; });
+  function add(s, m, dir) {
+    seen[m.getId()] = 1;
+    out.push({school_id:s.id, msg_id:m.getId(), dir:dir, from:String(m.getFrom() || '').slice(0, 100),
+      date:Utilities.formatDate(m.getDate(), tz, 'yyyy-MM-dd'), subject:String(m.getSubject() || '').slice(0, 120)});
+  }
+  function each(s, query, isKnown, inDomain) {
+    GmailApp.search(query, 0, 20).forEach(function (th) {
+      var ms = th.getMessages();
+      var started = ms.some(function (m) { return !m.isDraft() && m.getFrom().toLowerCase().indexOf(mine) >= 0; });
+      ms.forEach(function (m) {
+        if (m.isDraft() || seen[m.getId()]) return;
+        var from = m.getFrom().toLowerCase();
+        if (from.indexOf(mine) >= 0) { if (!inDomain) add(s, m, 'sent'); return; }
+        if (ignore.some(function (x) { return x && from.indexOf(x) >= 0; })) return;
+        if (inDomain && !inDomain(from)) return;
+        add(s, m, classify(m, {inThread:started, known:isKnown(from), names:names}));
+      });
+    });
+  }
+  schools.forEach(function (s) {
+    var a = addresses(s);
+    var staff = String(s.staff || '').split(';').map(function (x) { return x.split('(')[0].trim().split(' ').pop().toLowerCase(); })
+      .filter(function (x) { return x.length > 2; });
+    var known = function (from) {
+      return a.some(function (x) { return from.indexOf(x) >= 0; }) || staff.some(function (n) { return from.indexOf(n) >= 0; });
+    };
+    if (a.length) {
+      each(s, '{' + a.map(function (x) { return 'to:' + x + ' from:' + x; }).join(' ') + '} newer_than:' + days + 'd -in:chats', known, null);
+    }
+    var doms = String(s.domain || '').toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (doms.length) {
+      each(s, '{' + doms.map(function (x) { return 'from:' + x; }).join(' ') + '} newer_than:' + days + 'd -in:chats', known, function (from) {
+        return doms.some(function (x) { return new RegExp('[@.]' + x.replace(/\./g, '\\.') + '>?\\s*$').test(from); });
+      });
+    }
+  });
+  return out;
+}
+
+// Reads upcoming games from the Google Calendar set in the app's Profile.
+function games(calId) {
+  if (!calId) return null;
+  var cal = CalendarApp.getCalendarById(calId);
+  if (!cal) { try { cal = CalendarApp.subscribeToCalendar(calId); } catch (e) { return null; } }
+  var now = new Date(), tz = Session.getScriptTimeZone(), out = [];
+  var day = function (d) { return Utilities.formatDate(d, tz, 'yyyy-MM-dd'); };
+  cal.getEvents(now, new Date(now.getTime() + 150 * 864e5)).forEach(function (ev) {
+    var name = String(ev.getTitle() || '').replace(/^.*? - /, '').trim();
+    if (!name || /practice|training|meeting/i.test(name)) return;
+    var first = String(ev.getDescription() || '').replace(/<[^>]+>/g, ' ').split('\n')[0].trim();
+    var m = /\b(at|vs\.?)\s+(.+)$/i.exec(first);
+    if (/^game$/i.test(name) && m) name = (m[1].toLowerCase() === 'at' ? 'at ' : 'vs ') + m[2].trim();
+    var loc = String(ev.getLocation() || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (loc.length && /^(usa|united states)$/i.test(loc[loc.length - 1])) loc.pop();
+    var where = loc.length >= 2 ? loc[loc.length - 2] + ', ' + loc[loc.length - 1].replace(/\s*\d{5}(-\d{4})?$/, '') : loc.join(', ');
+    var d, e;
+    var t = '';
+    if (ev.isAllDayEvent()) { d = day(ev.getAllDayStartDate()); e = day(new Date(ev.getAllDayEndDate().getTime() - 864e5)); }
+    else { d = day(ev.getStartTime()); e = d; t = Utilities.formatDate(ev.getStartTime(), tz, 'h:mm a'); }
+    out.push({d:d, e:e, o:name, w:where, t:t});
+  });
+  out.sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+  var merged = [];
+  out.forEach(function (g) {
+    var p = merged.filter(function (x) { return x.o === g.o && x.w === g.w; }).pop();
+    if (p && (new Date(g.d + 'T12:00:00') - new Date(p.e + 'T12:00:00')) <= 864e5 * 1.5) { if (g.e > p.e) p.e = g.e; }
+    else merged.push(g);
+  });
+  return merged;
+}
+
+function tick(force) {
+  var data = rpc('gk_sync_pull', {tok:TOKEN}), out = {drafts:[], contacts:[]};
+  data.drafts.forEach(function (d) {
+    try { GmailApp.createDraft(d.to, d.subject, d.body, d.cc ? {cc:d.cc} : {}); out.drafts.push({id:d.id, ok:true}); }
+    catch (e) { out.drafts.push({id:d.id, ok:false}); }
+  });
+  var props = PropertiesService.getUserProperties(), last = Number(props.getProperty('scan')) || 0, now = Date.now();
+  var due = force === true || now - last > 3600000;
+  if (due) { out.contacts = scan(data.schools, data.ignore || [], data.me || {}, last ? 4 : 90); props.setProperty('scan', String(now)); }
+  if (due || out.drafts.length) rpc('gk_sync_push', {tok:TOKEN, payload:out});
+  if (due) { var g = null; try { g = games(data.cal); } catch (e) {} if (g) rpc('gk_sync_fixtures', {tok:TOKEN, fixtures:g}); }
+}
+
+function digest() {
+  var d = rpc('gk_sync_pull', {tok:TOKEN});
+  if (!d.due.length) return;
+  var lines = d.due.map(function (x) { return x.name + ': ' + (STAGE[x.stage] || x.stage) + ', next touch ' + x.next; });
+  GmailApp.sendEmail(Session.getActiveUser().getEmail(),
+    'Recruiting: ' + d.due.length + (d.due.length > 1 ? ' schools' : ' school') + ' to contact this week',
+    lines.join('\n') + '\n\nOpen the app: ' + APP);
+}

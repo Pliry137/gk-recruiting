@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>GK Recruiting</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#14201a;--mute:#5d6b63;--line:#d5dcd7;--acc:#0f6b4a;--on:#fff;--warn:#b4531a;--red:#b3261e;--g:#d9f0e3;--y:#f6ecc3;--r:#f6d9d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1511;--card:#17211b;--ink:#e8efe9;--mute:#9baba1;--line:#2b3a31;--acc:#4fc590;--on:#07140d;--warn:#e89a62;--red:#ef8a82;--g:#1d3a2c;--y:#3d3718;--r:#45211e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 0}
+header b{font-size:18px}
+nav{display:flex;gap:4px;margin-top:6px}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:8px 2px;font:inherit;font-weight:600;border-radius:0}
+nav button.on{color:var(--acc);border-color:var(--acc)}
+main{max-width:760px;margin:0 auto;padding:16px 16px 80px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:22px;margin:8px 0}h3{font-size:14px;margin:18px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.sub{color:var(--mute);font-size:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);margin-left:4px;white-space:nowrap}
+.chip.o{background:var(--g)}.chip.a{background:var(--y)}.chip.c{background:var(--r)}
+.late{color:var(--red);font-weight:600}
+label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:2px}
+textarea{min-height:80px;resize:vertical}textarea.big{min-height:230px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button,a.btn{font:inherit;font-weight:600;border:1px solid var(--acc);background:var(--acc);color:var(--on);border-radius:6px;padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost{background:transparent;color:var(--acc)}
+button.sm{padding:4px 9px;font-size:14px}
+a{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.note{border-left:4px solid var(--acc);background:var(--card);padding:8px 12px;border-radius:4px;font-size:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font-size:22px}
+.stats span{font-size:12px;color:var(--mute)}
+.auth{max-width:380px;margin:12vh auto 0}.auth button{width:100%;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+ol{padding-left:20px;margin:8px 0}
+pre{white-space:pre-wrap;font-family:inherit;font-size:15px;margin:0}
+</style>
+</head>
+<body>
+<div id="app"><main class="auth"><p class="sub">Loading…</p></main></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+var SU='https://wxfychehczvlsepgghnv.supabase.co';
+var SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4ZnljaGVoY3p2bHNlcGdnaG52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4ODQxNDQsImV4cCI6MjEwNjQ2MDE0NH0.3qKTURaURP9CZLDt6yyiheIRn5tGKL16w3E59lwk_c8';
+var app=document.getElementById('app');
+if(!window.supabase){app.innerHTML='<main class="auth"><p>Could not load. Check your connection and reload.</p></main>';return}
+var sb=supabase.createClient(SU,SK);
+var me=null,owner=null,ro=false,P={},V=[],S=[],E=[],SY=null,D=[],H=[],SKEY='',tab='week',sel=null,F={q:'',tier:'',stage:'',out:''};
+var STAGES=[['none','Not contacted'],['emailed','Emailed'],['followed','Followed up'],['replied','Coach replied'],['camp','Camp'],['call','Call or visit'],['offer','Offer'],['dropped','Dropped']];
+var KINDS=[['email_sent','Email sent'],['follow_up','Follow-up sent'],['reply','Coach replied'],['camp','Camp or ID clinic'],['call','Call or visit'],['note','Note']];
+var PF=[['name','Full name'],['year','Class year'],['height','Height'],['club','Club, team and league'],['hs','High school'],['gpa','GPA line (e.g. 4.0 unweighted, 5.0 weighted)'],['video','Highlight video link'],['site','Recruiting website'],['cal','Google Calendar ID for games (optional)'],['jersey','Jersey number'],['stats','Stats line (optional, e.g. 9 clean sheets in 14 games)'],['honors','Honors line (optional)'],['clubcoach','Club coach name'],['clubcontact','Club coach email or phone'],['phone','Your phone'],['email','Your email'],['cc','Parent email to copy (optional)']];
+var SUBJ='GK, {{year}}, {{club}}, {{name}}';
+var BODY='{{coach}},\n\nMy name is {{name}}, a {{year}} goalkeeper for {{club}}. {{why}}\n\n{{facts}}\n\nFilm: {{video}}\n\nWhere to see me play:\n{{schedule}}\n\nMy club coach, {{clubcoach}}, can be reached at {{clubcontact}}.\n\nThank you for your time,\n{{name}}\n{{phone}}\n{{email}}\n{{site}}';
+var OPT={facts:1,phone:1,email:1,site:1,schedule:1};
+var TIER={Reach:0,Target:1,Academic:2,D3:3};
+var THEIR=[['none','Nothing yet'],['camp_invite','Camp invite or form reply'],['personal','Personal reply'],['strong','Call, visit or offer talk']];
+var CK=['email_sent','follow_up','reply','camp','call'];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function today(){return iso(new Date())}
+function plus(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+function nice(d){return d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},2400)}
+function lab(list,k){for(var i=0;i<list.length;i++)if(list[i][0]===k)return list[i][1];return k==='film_click'?'Film link opened':k==='maybe'?'Unsorted school email':k==='site_visit'?'Opened your website':k==='camp_invite'?'Camp invite':k==='marketing'?'School marketing':k}
+function outlook(s){return s.stay==null?['No roster data','']:s.stay===0?['Open','o']:s.stay===1?['One ahead','a']:['Crowded','c']}
+function opts(list,v){return list.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(v)?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')}
+function school(id){return S.filter(function(s){return s.id===id})[0]}
+function dis(){return ro?' disabled':''}
+function short(d){return d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}
+function ol(s){return s.stay==null?3:Math.min(s.stay,2)}
+function contacts(s){var L=E.filter(function(e){return e.school_id===s.id&&CK.indexOf(e.kind)>=0}).sort(function(a,b){return a.on_date<b.on_date?-1:a.on_date>b.on_date?1:0});return{first:L[0],last:L[L.length-1],n:L.length}}
+
+function authView(m){app.innerHTML='<main class="auth"><h1>GK Recruiting</h1><p class="sub">Every school, email and follow-up in one place.</p><label>Email<input id="em" type="email" autocomplete="email"></label><label>Password (8 or more characters)<input id="pw" type="password" autocomplete="current-password"></label><button data-a="in">Sign in</button><button data-a="up" class="ghost">Create account</button><p id="am" class="sub">'+esc(m||'')+'</p></main>'}
+
+async function load(){
+  var r=await Promise.all([sb.from('gk_schools').select('*'),sb.from('gk_profile').select('*'),sb.from('gk_events').select('*').order('created_at',{ascending:false}).limit(600),sb.from('gk_sync').select('*'),sb.from('gk_drafts').select('*').order('created_at',{ascending:false}).limit(200),sb.from('gk_site_hits').select('*').order('at',{ascending:false}).limit(500)]);
+  var err=r[0].error||r[1].error||r[2].error;if(err){app.innerHTML='<main class="auth"><p>Could not load your data: '+esc(err.message)+'</p><button data-a="out">Sign out</button></main>';return}
+  var profs=r[1].data||[],mine=profs.filter(function(p){return p.owner===me.id})[0],other=profs.filter(function(p){return p.owner!==me.id})[0],pr=mine||other;
+  if(!pr){app.innerHTML='<main class="auth"><h1>Welcome</h1><p>Who is using this account?</p><button data-a="player">I am the player. Set up my school list.</button><button data-a="parent" class="ghost">I am a parent</button><p id="am" class="sub"></p><button data-a="out" class="ghost">Sign out</button></main>';return}
+  owner=pr.owner;ro=!mine;P=pr.data||{};V=pr.viewers||[];
+  S=(r[0].data||[]).filter(function(s){return s.owner===owner});
+  E=(r[2].data||[]).filter(function(e){return e.owner===owner});
+  SY=((r[3].data||[]).filter(function(x){return x.owner===me.id}))[0]||null;
+  D=(r[4].data||[]).filter(function(x){return x.owner===owner});
+  H=(r[5].data||[]).filter(function(x){return x.owner===owner});SKEY=pr.site_key||'';
+  render();
+}
+
+function dstat(s){var d=D.filter(function(x){return x.school_id===s.id})[0];if(!d)return '';return '<p class="sub"><b>'+(d.status==='queued'?'Draft queued. It appears in your Gmail drafts within 5 minutes.':d.status==='created'?'Draft is in your Gmail drafts ('+new Date(d.done_at||d.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'). Read it, then send it from Gmail.':'Gmail could not create that draft. Try again.')+'</b></p>'}
+
+function dueList(){var lim=plus(7);return S.filter(function(s){return s.stage!=='dropped'&&s.next_touch&&s.next_touch<=lim}).sort(function(a,b){return a.next_touch<b.next_touch?-1:1})}
+
+function render(){
+  var due=dueList(),tabs=[['week','This week'+(due.length?' ('+due.length+')':'')],['schools','Schools'],['profile','Profile']];
+  var body=tab==='week'?week(due):tab==='schools'?(sel&&school(sel)?detail(school(sel)):list()):profile();
+  app.innerHTML='<header><b>GK Recruiting</b>'+(ro?'<span class="chip">Read only</span>':'')+'<nav>'+tabs.map(function(t){return '<button data-a="tab" data-k="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+esc(t[1])+'</button>'}).join('')+'</nav></header><main>'+body+'</main>';
+  window.scrollTo(0,0);
+}
+
+function week(due){
+  var t=today(),n=function(f){return S.filter(f).length};
+  var h='<div class="note">Division I coaches cannot reply with recruiting talk until June 15, 2027. Until then, silence from a D1 school is normal. Camps are the exception.</div>';
+  h+='<div class="stats"><div><b>'+n(function(s){return s.stage==='none'})+'</b><span>Not contacted</span></div><div><b>'+n(function(s){return s.stage==='emailed'||s.stage==='followed'})+'</b><span>Waiting</span></div><div><b>'+n(function(s){return['replied','camp','call','offer'].indexOf(s.stage)>=0})+'</b><span>Engaged</span></div><div><b>'+due.length+'</b><span>Due</span></div></div>';
+  h+='<h3>Due this week</h3>';
+  h+=due.length?due.map(function(s){return '<div class="card row"><div class="grow"><b>'+esc(s.name)+'</b><div class="sub">'+esc(lab(STAGES,s.stage))+' · <span class="'+(s.next_touch<t?'late':'')+'">'+(s.next_touch<t?'Overdue since ':'Due ')+nice(s.next_touch)+'</span></div></div><button class="sm" data-a="open" data-id="'+s.id+'">Open</button></div>'}).join(''):'<p class="sub">Nothing due. Pick a school under Schools and send a first email.</p>';
+  var mb=E.filter(function(e){return e.kind==='maybe'});
+  if(mb.length)h+='<h3>Sort this email</h3>'+mb.map(function(e){var s=school(e.school_id),p=String(e.note||'').split(' | ');return '<div class="card"><b>'+esc(s?s.name:'')+'</b> <span class="sub">'+nice(e.on_date)+'</span><div class="sub">From '+esc(p[0])+'</div><div>'+esc(p.slice(1).join(' | '))+'</div>'+(ro?'':'<div class="row" style="margin-top:8px"><button class="sm" data-a="mby" data-k="reply" data-id="'+e.id+'">Personal</button><button class="sm ghost" data-a="mby" data-k="camp_invite" data-id="'+e.id+'">Camp invite</button><button class="sm ghost" data-a="mby" data-k="marketing" data-id="'+e.id+'">Marketing</button></div>')+'</div>'}).join('');
+  var camps=S.filter(function(s){return s.camp_date&&s.camp_date>=t}).sort(function(a,b){return a.camp_date<b.camp_date?-1:1});
+  h+='<h3>Camps coming up</h3>'+(camps.length?camps.map(function(s){return '<div class="card row"><div class="grow"><b>'+esc(s.name)+'</b><div class="sub">'+nice(s.camp_date)+(s.camp_info?' · '+esc(s.camp_info):'')+'</div></div><button class="sm ghost" data-a="open" data-id="'+s.id+'">Open</button></div>'}).join(''):'<p class="sub">No camps saved. Camps are the one place a D1 coach can talk to you before June 15.</p>');
+  var clicks=E.filter(function(e){return e.kind==='film_click'||e.kind==='site_visit'}).slice(0,8);
+  h+='<h3>Coach activity</h3>';
+  h+=clicks.length?clicks.map(function(e){var s=school(e.school_id);return '<div class="card row"><div class="grow"><b>'+esc(s?s.name:'')+'</b><div class="sub">'+(e.kind==='site_visit'?'Opened your website · ':'Opened your film · ')+new Date(e.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'</div></div>'+(s?'<button class="sm ghost" data-a="open" data-id="'+s.id+'">Open</button>':'')+'</div>'}).join(''):'<p class="sub">No school has opened your film or website link yet. Some opens are mail scanners, so treat one open as a hint.</p>';
+  if(P.site){var wk=new Date(Date.now()-7*864e5).toISOString(),h7=H.filter(function(x){return x.at>=wk}),tg=h7.filter(function(x){return x.school_id}).length,rf={};h7.forEach(function(x){if(x.school_id)return;var d='direct or unknown';try{if(x.ref)d=new URL(x.ref).hostname.replace(/^www\./,'')}catch(z){}rf[d]=(rf[d]||0)+1});var top=Object.keys(rf).sort(function(a,b){return rf[b]-rf[a]}).slice(0,4).map(function(k){return esc(k)+' ('+rf[k]+')'}).join(', ');h+='<h3>Website visits, last 7 days</h3><div class="card">'+(H.length?'<b>'+h7.length+' visits</b><div class="sub">'+tg+' from a link in one of your emails, so you know the school. '+(h7.length-tg)+' anonymous'+(top?': '+top:'')+'.</div>':'<span class="sub">No visits recorded. Add the tracking snippet to your website from Profile.</span>')+'</div>'}
+  return h;
+}
+
+function rows(){
+  var q=F.q.toLowerCase(),L=S.filter(function(s){return(!q||s.name.toLowerCase().indexOf(q)>=0)&&(!F.tier||s.tier===F.tier)&&(!F.stage||s.stage===F.stage)&&(!F.out||String(ol(s))===F.out)}).sort(function(a,b){return(ol(a)-ol(b))||(TIER[a.tier]-TIER[b.tier])||(a.name<b.name?-1:1)});
+  if(!L.length)return '<p class="sub">No schools match.</p>';
+  return L.map(function(s){var o=outlook(s),c=contacts(s);return '<div class="card row" data-a="open" data-id="'+s.id+'" role="button" tabindex="0" style="cursor:pointer"><div class="grow"><b>'+esc(s.name)+'</b><span class="chip '+o[1]+'">'+o[0]+'</span><div class="sub">'+esc(s.tier)+' · '+esc(lab(STAGES,s.stage))+'</div>'+(c.n?'<div class="sub">First '+short(c.first.on_date)+' · Last '+short(c.last.on_date)+(s.next_touch?' · Next '+short(s.next_touch):'')+'</div>':'')+'</div><span class="sub">'+(s.interest?'★'.repeat(s.interest):'')+'</span></div>'}).join('');
+}
+function list(){
+  return '<div class="grid"><label>Search<input data-q="q" value="'+esc(F.q)+'" placeholder="School name"></label><label>Tier<select data-q="tier">'+opts([['','All'],['Reach','Reach'],['Target','Target'],['Academic','Academic'],['D3','D3']],F.tier)+'</select></label><label>2029 outlook<select data-q="out">'+opts([['','All'],['0','Open'],['1','One ahead'],['2','Crowded']],F.out)+'</select></label><label>Stage<select data-q="stage">'+opts([['','All']].concat(STAGES),F.stage)+'</select></label></div>'+(ro?'':'<div class="row" style="margin:10px 0"><input id="ns" placeholder="Add a school" class="grow" style="width:auto"><button data-a="addschool" class="ghost">Add</button></div>')+'<div id="rows" style="margin-top:10px">'+rows()+'</div>';
+}
+
+function fxd(f){return f.e&&f.e!==f.d?short(f.d)+' to '+nice(f.e):nice(f.d)+(f.t?', '+f.t:'')}
+function fixtures(){var t=today();return(P.fixtures||[]).filter(function(f){return(f.e||f.d)>=t}).sort(function(a,b){return a.d<b.d?-1:1})}
+function draft(s){
+  var fx=fixtures().slice(0,4).map(function(f){return fxd(f)+': '+f.o+(f.w?' ('+f.w+')':'')}).join('\n');
+  var v={};for(var k in P)v[k]=P[k];
+  v.coach=s.coach_name?'Coach '+s.coach_name:'Coach';v.school=s.name;v.why=s.why||'[your line about '+s.name+']';
+  v.site=P.site?'https://'+String(P.site).replace(/^https?:\/\//i,'').replace(/\/+$/,'')+'/?s='+s.link_token:'';
+  v.video=P.video?(P.link==='direct'?P.video:location.origin+'/v/'+s.link_token):'';
+  var J=function(a){return a.filter(Boolean).join(' | ')};
+  v.facts=[J(['GK',P.year?'Class of '+P.year:'',P.height]),J([P.club,P.jersey?'#'+String(P.jersey).replace(/^#/,''):'']),J([P.hs,P.gpa?P.gpa+' GPA':'']),P.stats,P.honors].filter(Boolean).join('\n');
+  if(fx)fx+=P.jersey?'\nLook for #'+String(P.jersey).replace(/^#/,'')+' in goal for '+(P.club||'my team').split(',')[0]+'.':'';v.schedule=fx;
+  var f=function(t){return String(t).split('\n').filter(function(l){var m=/^\{\{(\w+)\}\}$/.exec(l.trim());return!(m&&OPT[m[1]]&&!v[m[1]])}).join('\n').replace(/\{\{(\w+)\}\}/g,function(m,k){var x=v[k];return x?x:OPT[k]?'':'['+k+']'}).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/Where to see me play:\n\n/,'').trim()};
+  return{subject:f(P.subj||SUBJ),body:f(P.body||BODY)};
+}
+
+function detail(s){
+  var o=outlook(s),d=draft(s),ev=E.filter(function(e){return e.school_id===s.id});
+  var h='<button class="ghost sm" data-a="back">← All schools</button><h2>'+esc(s.name)+'</h2><p class="sub">'+esc(s.tier)+(s.conference?' · '+esc(s.conference):'')+'<span class="chip '+o[1]+'">'+o[0]+'</span></p>';
+  var c=contacts(s);h+='<div class="stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"><div><b style="font-size:16px">'+(c.n?short(c.first.on_date):'None')+'</b><span>First contact</span></div><div><b style="font-size:16px">'+(c.n?short(c.last.on_date):'None')+'</b><span>Last contact'+(c.n?': '+esc(lab(KINDS,c.last.kind)):'')+'</span></div><div><b style="font-size:16px">'+(s.next_touch?short(s.next_touch):'Not set')+'</b><span>Next touch</span></div></div>';
+  if(s.gks!=null)h+='<div class="card"><b>Goalkeepers now ('+s.gks+')</b><div>'+esc(s.keepers)+'</div><div class="sub">'+s.stay+' could still be there in fall 2029 ('+(s.rule==='Five'?'five-season rule':'four-season rule')+'). '+s.intl+' international, '+s.transfers+' transfer.</div>'+(s.coaches?'<div style="margin-top:8px"><b>Staff on the roster page</b><div class="sub">'+esc(s.coaches)+'</div></div>':'')+(s.roster_url?'<div style="margin-top:8px"><a href="'+esc(s.roster_url)+'" target="_blank" rel="noopener">Open roster page</a></div>':'')+'</div>';
+  h+='<div class="card" data-id="'+s.id+'"><div class="grid"><label>Coach last name<input data-f="coach_name" value="'+esc(s.coach_name)+'"'+dis()+'></label><label>Coach email<input data-f="coach_email" type="email" value="'+esc(s.coach_email)+'"'+dis()+'></label><label>Stage<select data-f="stage"'+dis()+'>'+opts(STAGES,s.stage)+'</select></label><label>Next touch<input data-f="next_touch" type="date" value="'+esc(s.next_touch)+'"'+dis()+'></label><label>My interest in them<select data-f="interest"'+dis()+'>'+opts([[0,'Not rated'],[1,'★'],[2,'★★'],[3,'★★★'],[4,'★★★★'],[5,'★★★★★']],s.interest)+'</select></label><label>Their interest in me<select data-f="their_interest"'+dis()+'>'+opts(THEIR,s.their_interest)+'</select></label><label>Camp or ID clinic date<input data-f="camp_date" type="date" value="'+esc(s.camp_date)+'"'+dis()+'></label><label>School email domain<input data-f="domain" value="'+esc(s.domain)+'" placeholder="school.edu"'+dis()+'></label><label>Camp details<input data-f="camp_info" value="'+esc(s.camp_info)+'"'+dis()+'></label></div><label>Why this school, in one honest line (required before you send)<textarea data-f="why"'+dis()+'>'+esc(s.why)+'</textarea></label><label>Notes<textarea data-f="notes"'+dis()+'>'+esc(s.notes)+'</textarea></label></div>';
+  h+='<h3>Draft</h3><div class="card"><div class="sub">Subject</div><div><b id="ds">'+esc(d.subject)+'</b></div><div class="sub" style="margin-top:8px">Body</div><pre id="db">'+esc(d.body)+'</pre>'+(ro?'':'<div class="row" style="margin-top:10px"><button data-a="mail" data-id="'+s.id+'">Open in mail app</button><button class="ghost" data-a="gmail" data-id="'+s.id+'">Open in Gmail</button><button class="ghost" data-a="copy" data-id="'+s.id+'">Copy</button>'+(SY?'<button data-a="qdraft" data-id="'+s.id+'">Put in my Gmail drafts</button>':'')+'</div><div id="dst">'+dstat(s)+'</div><p class="sub">'+(SY?'Gmail is connected. Emails you send to this coach and replies log themselves within the hour.':'Opening a draft does not send it. Send it yourself, then log it below.')+'</p>')+'</div>';
+  if(!ro)h+='<h3>Log something</h3><div class="card"><div class="grid"><label>What happened<select id="lk">'+opts(KINDS,'email_sent')+'</select></label><label>Date<input id="ld" type="date" value="'+today()+'"></label></div><label>Note (optional)<input id="ln"></label><button data-a="log" data-id="'+s.id+'" style="margin-top:10px">Add to history</button></div>';
+  h+='<h3>History</h3>'+(ev.length?ev.map(function(e){return '<div class="card row"><div class="grow"><b>'+esc(lab(KINDS,e.kind))+'</b> <span class="sub">'+nice(e.on_date)+'</span>'+(e.note&&e.kind!=='film_click'&&e.kind!=='site_visit'?'<div class="sub">'+esc(e.note)+'</div>':'')+'</div>'+(ro?'':'<button class="sm ghost" data-a="delev" data-id="'+e.id+'" aria-label="Delete entry">✕</button>')+'</div>'}).join(''):'<p class="sub">Nothing logged yet.</p>');
+  return h;
+}
+
+function profile(){
+  var h='<h2>Profile</h2><p class="sub">Fill this in once. It feeds every draft.</p><div class="card"><div class="grid">'+PF.map(function(f){return '<label>'+f[1]+'<input data-p="'+f[0]+'" value="'+esc(P[f[0]])+'"'+dis()+'></label>'}).join('')+'</div></div>';
+  h+='<h3>Upcoming games</h3><div class="card">'+(P.cal?'<p class="sub">'+(SY?'Games sync from your Google Calendar every hour.':'Connect Gmail below and games will sync from your Google Calendar.')+'</p>':'')+((P.fixtures||[]).length?(P.fixtures||[]).slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(f){return '<div class="row" style="margin-bottom:6px"><div class="grow">'+fxd(f)+': '+esc(f.o)+(f.w?' ('+esc(f.w)+')':'')+'</div>'+(ro?'':'<button class="sm ghost" data-a="delfx" data-k="'+esc(f.d+'|'+f.o)+'" aria-label="Remove game">✕</button>')+'</div>'}).join(''):'<p class="sub">No games yet. The next four upcoming games go into every draft.</p>')+(ro?'':'<div class="grid"><label>Date<input id="fd" type="date"></label><label>Opponent or event<input id="fo"></label><label>Where<input id="fw"></label></div><button data-a="addfx" class="ghost" style="margin-top:10px">Add game</button>')+'</div>';
+  h+='<h3>Email template</h3><div class="card"><label>Film link in emails<select data-p="link"'+dis()+'>'+opts([['tracked','Tracked: shows which schools opened it'],['direct','Direct: the plain video link, no tracking']],P.link||'tracked')+'</select></label><label>Subject<input data-p="subj" value="'+esc(P.subj||SUBJ)+'"'+dis()+'></label><label>Body<textarea class="big" data-p="body"'+dis()+'>'+esc(P.body||BODY)+'</textarea></label><p class="sub">Words in double braces fill in automatically: facts (the stat block built from your profile), name, year, height, club, hs, gpa, video, site, email, schedule, clubcoach, clubcontact, phone, coach, school, why.</p>'+(ro?'':'<button class="ghost sm" data-a="resettpl">Reset template</button>')+'</div>';
+  if(!ro)h+='<h3>Gmail</h3><div class="card">'+(SY?'<p><b>'+(SY.last_run?'Connected. Last sync '+new Date(SY.last_run).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not synced yet. Finish the steps below.')+'</b></p><ol class="sub"><li>On a computer signed in to the Gmail you use for coaches, open script.google.com and start a new project.</li><li>Delete what is there, paste your script, and save.</li><li>Choose <b>setup</b> in the function menu and press Run.</li><li>Approve the permissions. Google warns that the app is unverified because you made it: choose Advanced, then continue.</li><li>Reload this page. It should show a last sync time.</li></ol><div class="row"><button data-a="copyscript">Copy my script</button><button class="ghost" data-a="unsync">Disconnect</button></div>':'<p class="sub">Connect Gmail and your drafts land in your drafts folder, and the emails you send and the replies you get log themselves. It never sends an email to a coach for you.</p><button data-a="sync">Connect Gmail</button>')+'</div>';
+  if(!ro&&P.site)h+='<h3>Website tracking</h3><div class="card"><p class="sub">Paste this snippet into your website just before the closing body tag. Every email then carries a website link tagged for that school, so a visit from that link shows up under the school. Other visitors are counted but stay anonymous.</p><button data-a="copysnip">Copy the snippet</button></div>';
+  if(!ro)h+='<h3>Who can view</h3><div class="card"><label>Parent emails, separated by commas. They sign in with that email and see everything read only.<input id="vw" value="'+esc(V.join(', '))+'"></label><button data-a="savevw" class="ghost" style="margin-top:10px">Save viewers</button></div>';
+  h+='<div class="row" style="margin-top:16px"><span class="sub grow">'+esc(me.email)+'</span><button data-a="out" class="ghost">Sign out</button></div>';
+  return h;
+}
+
+async function saveP(){var r=await sb.from('gk_profile').upsert({owner:me.id,data:P,viewers:V,updated_at:new Date().toISOString()});toast(r.error?'Not saved: '+r.error.message:'Saved')}
+async function upd(s,patch){for(var k in patch)s[k]=patch[k];var r=await sb.from('gk_schools').update(patch).eq('id',s.id);if(r.error)toast('Not saved: '+r.error.message);return!r.error}
+function ready(s){if(!s.why||!s.why.trim()){toast('Write your one line about this school first');return false}return true}
+
+document.addEventListener('click',async function(e){
+  var t=e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a,id=t.dataset.id,r;
+  if(a==='in'||a==='up'){
+    var em=document.getElementById('em').value.trim(),pw=document.getElementById('pw').value,am=document.getElementById('am');
+    if(!em||pw.length<8){am.textContent='Enter your email and a password of 8 or more characters.';return}
+    am.textContent='Working…';
+    r=a==='in'?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw});
+    if(r.error){am.textContent=r.error.message;return}
+    if(!r.data.session){am.textContent='Check your email for a confirmation link. After you confirm, come back to this page and sign in.';return}
+    me=r.data.session.user;load();return}
+  if(a==='out'){await sb.auth.signOut();me=null;authView();return}
+  if(a==='player'){r=await sb.from('gk_profile').upsert({owner:me.id,data:{},viewers:[]});if(!r.error)r=await sb.rpc('gk_seed');if(r.error){document.getElementById('am').textContent=r.error.message;return}tab='profile';load();return}
+  if(a==='parent'){document.getElementById('am').textContent='Ask your player to add '+me.email+' under Profile, Who can view. Then reload this page.';return}
+  if(a==='tab'){tab=t.dataset.k;sel=null;render();return}
+  if(a==='open'){tab='schools';sel=id;render();return}
+  if(a==='back'){sel=null;render();return}
+  if(ro)return;
+  if(a==='addschool'){var nm=document.getElementById('ns').value.trim();if(!nm)return;r=await sb.from('gk_schools').insert({name:nm,tier:'Target'}).select();if(r.error){toast(r.error.message);return}S.push(r.data[0]);sel=r.data[0].id;render();return}
+  if(a==='mail'||a==='gmail'||a==='copy'){
+    var s=school(id),d=draft(s);if(!ready(s))return;
+    if(a==='copy'){try{await navigator.clipboard.writeText('Subject: '+d.subject+'\n\n'+d.body);toast('Draft copied')}catch(x){toast('Copy was blocked. Use Open in mail app.')}return}
+    if(!s.coach_email){toast('Add the coach email first');return}
+    var cc=P.cc?'&cc='+encodeURIComponent(P.cc):'';
+    if(a==='mail')location.href='mailto:'+encodeURIComponent(s.coach_email).replace(/%40/g,'@')+'?subject='+encodeURIComponent(d.subject)+'&body='+encodeURIComponent(d.body)+cc;
+    else window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(s.coach_email)+'&su='+encodeURIComponent(d.subject)+'&body='+encodeURIComponent(d.body)+cc,'_blank','noopener');
+    return}
+  if(a==='qdraft'){
+    var s3=school(id),d3=draft(s3);if(!ready(s3))return;if(!s3.coach_email){toast('Add the coach email first');return}
+    r=await sb.from('gk_drafts').insert({school_id:id,to_email:s3.coach_email,cc:P.cc||null,subject:d3.subject,body:d3.body}).select();if(r.error){toast(r.error.message);return}
+    D.unshift(r.data[0]);var ds3=document.getElementById('dst');if(ds3)ds3.innerHTML=dstat(s3);toast('Queued for Gmail');return}
+  if(a==='sync'){var b=new Uint8Array(24);crypto.getRandomValues(b);var tk=Array.prototype.map.call(b,function(x){return('0'+x.toString(16)).slice(-2)}).join('');r=await sb.from('gk_sync').insert({token:tk}).select();if(r.error){toast(r.error.message);return}SY=r.data[0];render();return}
+  if(a==='unsync'){r=await sb.from('gk_sync').delete().eq('owner',me.id);if(r.error){toast(r.error.message);return}SY=null;render();toast('Disconnected. Delete the script project in Google too.');return}
+  if(a==='copyscript'){try{var tx=await(await fetch('/gmail-sync.txt',{cache:'no-store'})).text();if(tx.indexOf('__TOKEN__')<0)throw 0;await navigator.clipboard.writeText(tx.replace('__TOKEN__',SY.token).replace('__APP__',location.origin));toast('Script copied. Paste it into script.google.com.')}catch(x){toast('Could not copy the script. Reload and try again.')}return}
+  if(a==='copysnip'){var sn='<script>(function(){try{if(navigator.webdriver||/bot|crawl|spider|preview|headless/i.test(navigator.userAgent))return;var q=new URLSearchParams(location.search),K="'+SK+'";fetch("'+SU+'/rest/v1/rpc/gk_site_hit",{method:"POST",keepalive:true,headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({k:"'+SKEY+'",t:q.get("s")||"",ref:document.referrer||"",path:location.pathname})})}catch(e){}})();<\/script>';try{await navigator.clipboard.writeText(sn);toast('Snippet copied')}catch(x){toast('Copy was blocked')}return}
+  if(a==='log'){
+    var s2=school(id),k=document.getElementById('lk').value,on=document.getElementById('ld').value||today(),nt=document.getElementById('ln').value.trim();
+    r=await sb.from('gk_events').insert({school_id:id,kind:k,on_date:on,note:nt||null}).select();if(r.error){toast(r.error.message);return}
+    E.unshift(r.data[0]);
+    var gap=s2.tier==='D3'?14:28,pt={};
+    if(k==='email_sent'){if(s2.stage==='none')pt.stage='emailed';pt.next_touch=plus(gap)}
+    if(k==='follow_up'){if(s2.stage==='none'||s2.stage==='emailed')pt.stage='followed';pt.next_touch=plus(gap)}
+    if(k==='reply'){pt.stage='replied';pt.next_touch=plus(2)}
+    if(k==='camp')pt.stage='camp';
+    if(k==='call')pt.stage='call';
+    if(Object.keys(pt).length)await upd(s2,pt);
+    render();toast('Logged'+(pt.next_touch?'. Next touch '+nice(pt.next_touch):''));return}
+  if(a==='mby'){var ev=E.filter(function(x){return x.id===id})[0],sm=ev&&school(ev.school_id),nk=t.dataset.k;if(!sm)return;r=await sb.from('gk_events').update({kind:nk}).eq('id',id);if(r.error){toast(r.error.message);return}ev.kind=nk;var pm={};if(nk==='reply'){var ad=(String(ev.note||'').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)||[])[0];pm.next_touch=plus(2);if(['none','emailed','followed'].indexOf(sm.stage)>=0)pm.stage='replied';if(sm.their_interest==='none'||sm.their_interest==='camp_invite')pm.their_interest='personal';if(ad&&String(sm.coaches||'').toLowerCase().indexOf(ad.toLowerCase())<0)pm.coaches=(sm.coaches?sm.coaches+'; ':'')+'Added '+ad}if(nk==='camp_invite'&&sm.their_interest==='none')pm.their_interest='camp_invite';if(Object.keys(pm).length)await upd(sm,pm);render();toast(nk==='reply'?'Logged as a personal reply':nk==='camp_invite'?'Logged as a camp invite':'Filed as marketing');return}
+  if(a==='delev'){r=await sb.from('gk_events').delete().eq('id',id);if(r.error){toast(r.error.message);return}E=E.filter(function(x){return x.id!==id});render();return}
+  if(a==='addfx'){var fd=document.getElementById('fd').value,fo=document.getElementById('fo').value.trim(),fw=document.getElementById('fw').value.trim();if(!fd||!fo){toast('Add a date and an opponent');return}P.fixtures=(P.fixtures||[]).concat([{d:fd,o:fo,w:fw}]);await saveP();render();return}
+  if(a==='delfx'){P.fixtures=(P.fixtures||[]).filter(function(f){return f.d+'|'+f.o!==t.dataset.k});await saveP();render();return}
+  if(a==='resettpl'){delete P.subj;delete P.body;await saveP();render();return}
+  if(a==='savevw'){V=document.getElementById('vw').value.split(',').map(function(x){return x.trim().toLowerCase()}).filter(Boolean);await saveP();return}
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('[role=button][data-a]'))e.target.click()});
+document.addEventListener('input',function(e){var q=e.target.dataset.q;if(!q)return;F[q]=e.target.value;var el=document.getElementById('rows');if(el)el.innerHTML=rows()});
+document.addEventListener('change',async function(e){
+  var t=e.target;if(ro)return;
+  if(t.dataset.f){var c=t.closest('[data-id]'),s=c&&school(c.dataset.id);if(!s)return;var v=t.value;if(t.dataset.f==='interest')v=+v;if((t.dataset.f==='next_touch'||t.dataset.f==='camp_date')&&!v)v=null;if(await upd(s,(function(){var p={};p[t.dataset.f]=v;return p})())){toast('Saved');var ds=document.getElementById('ds');if(ds){var dd=draft(s);ds.textContent=dd.subject;document.getElementById('db').textContent=dd.body}}return}
+  if(t.dataset.p){P[t.dataset.p]=t.value;await saveP()}
+});
+
+sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(s){me=s.user;load()}else authView()});
+})();
+</script>
+</body>
+</html>
