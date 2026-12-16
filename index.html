@@ -51,6 +51,7 @@ a{color:var(--acc)}
 .stats span{font-size:12px;color:var(--mute)}
 .tiles{grid-template-columns:repeat(3,1fr)}.tiles button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-weight:400;min-height:64px}.tiles button.on{border:2px solid var(--acc);background:var(--hd)}
 label.ck{display:flex;gap:8px;align-items:center;margin-top:10px}label.ck{min-height:44px;font-size:15px;color:var(--ink)}label.ck input{width:22px;height:22px;min-height:0;margin:0}.tiles span{display:block}
+.mvt{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:48px;text-align:left;font-weight:400}.mvt b{font-size:20px}.mvt.on{border:2px solid var(--acc);background:var(--hd)}
 .cd{display:flex;align-items:center;gap:12px;background:var(--hd);border-radius:10px;padding:10px 14px;margin-bottom:12px}.cd b{font-size:34px;line-height:1}.cd span{font-size:14px;line-height:1.3}
 .auth{max-width:380px;margin:12vh auto 0}.auth button{width:100%;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
@@ -148,7 +149,7 @@ function week(due){
   var h=(dl>0?'<div class="cd"><b>'+dl+'</b><span>day'+(dl===1?'':'s')+' until June 15, 2027<br>D1 coaches can start replying</span></div>':dl===0?'<div class="cd"><span>Today is June 15, 2027. D1 coaches can reply.</span></div>':'')+'<div class="row" style="margin-bottom:10px">'+[['','All'],['D1','D1'],['D2','D2'],['D3','D3']].map(function(d){return '<button class="sm '+(DD===d[0]?'':'ghost')+'" data-a="ddiv" data-k="'+d[0]+'">'+d[1]+' ('+cnt(d[0])+')</button>'}).join('')+'</div>';
   var T=[['reply','Need your reply'],['engaged','Engaged'],['waiting','Waiting on them'],['none','Not contacted'],['camps','Camp invites'],['due','Due this week']];
   var cur=DV||(B.reply.length?'reply':B.due.length?'due':B.engaged.length?'engaged':'none');
-  h+='<div class="stats tiles">'+T.map(function(x){return '<button data-a="dash" data-k="'+x[0]+'" class="'+(cur===x[0]?'on':'')+'" aria-pressed="'+(cur===x[0])+'"><b'+(x[0]==='reply'&&B.reply.length?' class="late"':'')+'>'+B[x[0]].length+'</b><span>'+x[1]+'</span></button>'}).join('')+'</div>';
+  h+='<div class="stats tiles">'+T.map(function(x){return '<button data-a="dash" data-k="'+x[0]+'" class="'+(cur===x[0]?'on':'')+'" aria-pressed="'+(cur===x[0])+'"><b'+(x[0]==='reply'&&B.reply.length?' class="late"':'')+'>'+B[x[0]].length+'</b><span>'+x[1]+'</span></button>'}).join('')+'</div>\u0000';
   var mv=[];
   if(!P.video)mv.push(['tab','profile','Add a highlight video link in Profile. Every email goes out with no film until you do.']);
   B.reply.slice().sort(function(a,b){return lastOf(a,['reply']).on_date<lastOf(b,['reply']).on_date?-1:1}).slice(0,2).forEach(function(s){var r=lastOf(s,['reply']);mv.push(['open',s.id,'Reply to '+s.name+'. '+who(r)+' wrote '+ago(r.on_date)+'.'])});
@@ -162,7 +163,9 @@ function week(due){
   var top=B.none.filter(function(s){return s.interest>0}).sort(function(a,b){return b.interest-a.interest})[0];
   if(top)mv.push(['open',top.id,'Send a first email to '+top.name+', your highest rated school with no contact.']);else if(B.none.length)mv.push(['tab','schools','Rate the schools you care about most so this page can tell you who to email first.']);
   if(!P.cal&&!(P.fixtures||[]).length)mv.push(['tab','profile','Add the Google Calendar ID in Profile so emails list your games.']);
-  if(mv.length)h+='<h3>Next moves</h3><div class="card">'+mv.slice(0,5).map(function(m,i){return '<div class="row" style="padding:4px 0"><div class="grow">'+(i+1)+'. '+esc(m[2])+'</div>'+(m[0]==='open'?'<button class="sm ghost" data-a="open" data-id="'+m[1]+'">Open</button>':m[0]==='tab'?'<button class="sm ghost" data-a="tab" data-k="'+m[1]+'">Go</button>':m[0]==='dash'?'<button class="sm ghost" data-a="dash" data-k="'+m[1]+'">Show</button>':'')+'</div>'}).join('')+'</div>';
+  h=h.replace('\u0000',mv.length?'<button class="mvt'+(cur==='moves'?' on':'')+'" data-a="dash" data-k="moves" aria-pressed="'+(cur==='moves')+'"><b>'+mv.length+'</b><span class="grow">Next move'+(mv.length>1?'s':'')+'</span><span aria-hidden="true">'+(cur==='moves'?'▾':'›')+'</span></button>':'');
+  if(cur==='moves'&&!mv.length)cur='none';
+  var mvl=mv.map(function(m,i){return '<div class="row" style="padding:4px 0"><div class="grow">'+(i+1)+'. '+esc(m[2])+'</div>'+(m[0]==='open'?'<button class="sm ghost" data-a="open" data-id="'+m[1]+'">Open</button>':m[0]==='tab'?'<button class="sm ghost" data-a="tab" data-k="'+m[1]+'">Go</button>':m[0]==='dash'?'<button class="sm ghost" data-a="dash" data-k="'+m[1]+'">Show</button>':'')+'</div>'}).join('');
   var sub={reply:function(s){var r=lastOf(s,['reply']);return esc(who(r))+' wrote '+ago(r.on_date)+'. No answer from you logged since.'},
     engaged:function(s){var c=contacts(s);return esc(lab(STAGES,s.stage))+(c.last?' · last contact '+short(c.last.on_date):'')},
     waiting:function(s){var m=lastOf(s,['email_sent','follow_up']);return(m?'You emailed '+ago(m.on_date):esc(lab(STAGES,s.stage)))+(s.next_touch?' · follow up '+short(s.next_touch):'')},
@@ -170,9 +173,11 @@ function week(due){
     camps:function(s){var c=lastOf(s,['camp_invite']);return '<b>'+esc(lab(CAMP,s.camp_status||''))+'</b>'+(s.camp_date?' · '+short(s.camp_date):'')+(s.camp_cost!=null?' · $'+s.camp_cost:'')+(c?' · '+esc(String(c.note||'').split(' | ').slice(1).join(' | ')):'')},
     due:function(s){return esc(lab(STAGES,s.stage))+' · <span class="'+(s.next_touch<t?'late':'')+'">'+(s.next_touch<t?'Overdue since ':'Due ')+nice(s.next_touch)+'</span>'}};
   var empty={reply:'No coach is waiting on an answer from you.',engaged:'No school has replied personally yet.',waiting:'No emails out waiting for an answer.',none:'Every school here has been contacted.',camps:'No camp invites yet.',due:'Nothing due this week.'};
-  var R=B[cur].slice();if(cur!=='due')R.sort(function(a,b){return((b.interest||0)-(a.interest||0))||(a.name<b.name?-1:1)});
+  var R=(B[cur]||[]).slice();if(cur!=='due')R.sort(function(a,b){return((b.interest||0)-(a.interest||0))||(a.name<b.name?-1:1)});
+  if(cur==='moves')h+='<h3>Next moves ('+mv.length+')</h3><div class="card">'+mvl+'</div>';else{
   h+='<h3>'+esc(T.filter(function(x){return x[0]===cur})[0][1])+(DD?' · '+DD:'')+' ('+R.length+')</h3>';
   h+=R.length?R.map(function(s){return '<div class="card row" data-a="open" data-id="'+s.id+'" role="button" tabindex="0" style="cursor:pointer"><div class="grow"><b>'+esc(s.name)+'</b> <span class="chip">'+dv(s)+'</span><div class="sub">'+sub[cur](s)+'</div></div><span class="sub">›</span></div>'}).join(''):'<p class="sub">'+empty[cur]+'</p>';
+  }
   if(nk.length)h+='<h3>New schools that wrote to you</h3>'+nk.map(function(d){var x=nd[d],f=x[0],c=CM[d];return '<div class="card"><b>'+esc(c?c.name:d)+'</b> '+(c?'<span class="chip">'+c.division+(c.conference?' · '+esc(c.conference):'')+'</span>':'<span class="chip a">Division not confirmed</span>')+'<div class="sub">'+(c?esc(d)+' · ':'')+x.length+' email'+(x.length>1?'s':'')+' · latest from '+esc(who({note:f.sender}))+', '+short(f.on_date)+'</div><div>'+esc(f.subject)+'</div><details class="msg" data-nw="'+f.id+'"><summary>Read the email</summary><div class="body">Loading…</div></details>'+(ro?'':'<div class="row" style="margin-top:8px">'+(c?'':'<input class="grow" aria-label="School name" data-nn="'+esc(d)+'" placeholder="School name" style="min-width:120px">')+'<button class="sm" data-a="adopt" data-k="'+esc(d)+'">Add to my list</button><button class="sm ghost" data-a="ignew" data-k="'+esc(d)+'">Ignore</button></div>'+(c?'':'<p class="sub">This school is not in the app\'s directory yet. Add it and its division shows as TBD until it is looked up.</p>'))+'</div>'}).join('');
 
   if(mb.length)h+='<h3>Sort this email</h3>'+mb.map(function(e){var s=school(e.school_id),p=String(e.note||'').split(' | ');return '<div class="card"><b>'+esc(s?s.name:'')+'</b> <span class="sub">'+nice(e.on_date)+'</span><div class="sub">From '+esc(p[0])+'</div><div>'+esc(p.slice(1).join(' | '))+'</div>'+(ro?'':'<div class="row" style="margin-top:8px"><button class="sm" data-a="mby" data-k="reply" data-id="'+e.id+'">Personal</button><button class="sm ghost" data-a="mby" data-k="camp_invite" data-id="'+e.id+'">Camp invite</button><button class="sm ghost" data-a="mby" data-k="marketing" data-id="'+e.id+'">Marketing</button></div>')+'</div>'}).join('');
@@ -265,7 +270,7 @@ document.addEventListener('click',async function(e){
   if(a==='tab'){tab=t.dataset.k;sel=null;render();return}
   if(a==='open'){tab='schools';sel=id;render();return}
   if(a==='refresh'){t.disabled=true;await load();toast('Up to date');return}
-  if(a==='dash'){DV=t.dataset.k;render();return}
+  if(a==='dash'){DV=(t.dataset.k==='moves'&&DV==='moves')?null:t.dataset.k;render();return}
   if(a==='ddiv'){DD=t.dataset.k;render();return}
   if(a==='adopt'){var dm=t.dataset.k,ni=document.querySelector('[data-nn="'+dm+'"]'),nm2=ni?ni.value.trim():'';if(ni&&!nm2){toast('Type the school name first.');return}t.disabled=true;r=await sb.rpc('gk_new_adopt',{dom:dm,nm:nm2});if(r.error||!r.data){t.disabled=false;toast(r.error?r.error.message:'Could not add that school.');return}sel=r.data;tab='schools';await load();toast('Added to your list');return}
   if(a==='ignew'){r=await sb.from('gk_new').update({status:'ignored'}).eq('domain',t.dataset.k);if(r.error){toast(r.error.message);return}N=N.filter(function(x){return x.domain!==t.dataset.k});render();toast('Ignored. Mail from that school stays out of the app.');return}
