@@ -170,7 +170,8 @@ function tick(force) {
     catch (e) { out.drafts.push({id:d.id, ok:false}); }
   });
   var props = PropertiesService.getUserProperties(), last = Number(props.getProperty('scan')) || 0, now = Date.now();
-  var due = force === true || now - last > 3600000;
+  // The app can ask for a check right away (when a next move is marked done); otherwise scan hourly.
+  var due = force === true || data.scan === true || now - last > 3600000;
   if (due) {
     var days = (last && props.getProperty('v2')) ? 4 : 90;
     out.contacts = scan(data.schools, data.ignore || [], data.me || {}, days);

@@ -51,6 +51,7 @@ a{color:var(--acc)}
 .stats span{font-size:12px;color:var(--mute)}
 .tiles{grid-template-columns:repeat(3,1fr)}.tiles button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-weight:400;min-height:64px}.tiles button.on{border:2px solid var(--acc);background:var(--hd)}
 label.ck{display:flex;gap:8px;align-items:center;margin-top:10px}label.ck{min-height:44px;font-size:15px;color:var(--ink)}label.ck input{width:22px;height:22px;min-height:0;margin:0}.tiles span{display:block}
+.mvr{padding:8px 0;border-bottom:1px solid var(--line)}.mvr:last-child{border-bottom:0}.mvr.dim>.grow{opacity:.7}
 .mvt{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:48px;text-align:left;font-weight:400}.mvt b{font-size:20px}.mvt.on{border:2px solid var(--acc);background:var(--hd)}
 .cd{display:flex;align-items:center;gap:12px;background:var(--hd);border-radius:10px;padding:10px 14px;margin-bottom:12px}.cd b{font-size:34px;line-height:1}.cd span{font-size:14px;line-height:1.3}
 .auth{max-width:380px;margin:12vh auto 0}.auth button{width:100%;margin-top:10px}
@@ -79,7 +80,7 @@ var SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind
 var app=document.getElementById('app');
 if(!window.supabase){app.innerHTML='<main class="auth"><p>Could not load. Check your connection and reload.</p></main>';return}
 var sb=supabase.createClient(SU,SK);
-var me=null,owner=null,ro=false,P={},V=[],S=[],E=[],BT={},LT=0,CM={},N=[],DV=null,DD='',SY=null,D=[],H=[],SKEY='',tab='week',sel=null,F={q:'',tier:'',stage:'',out:''};
+var me=null,owner=null,ro=false,P={},V=[],S=[],E=[],BT={},LT=0,CM={},MVK=[],N=[],DV=null,DD='',SY=null,D=[],H=[],SKEY='',tab='week',sel=null,F={q:'',tier:'',stage:'',out:''};
 var STAGES=[['none','Not contacted'],['emailed','Emailed'],['followed','Followed up'],['replied','Coach replied'],['camp','Camp'],['call','Call or visit'],['offer','Offer'],['dropped','Dropped']];
 var KINDS=[['email_sent','Email sent'],['follow_up','Follow-up sent'],['reply','Coach replied'],['camp','Camp or ID clinic'],['call','Call or visit'],['note','Note']];
 var PF=[['name','Full name'],['year','Class year'],['height','Height'],['club','Club, team and league'],['hs','High school'],['gpa','GPA line (e.g. 4.0 unweighted, 5.0 weighted)'],['video','Highlight video link'],['site','Recruiting website'],['cal','Google Calendar ID for games (optional)'],['jersey','Jersey number'],['stats','Stats line (optional, e.g. 9 clean sheets in 14 games)'],['honors','Honors line (optional)'],['clubcoach','Club coach name'],['clubcontact','Club coach email or phone'],['phone','Your phone'],['email','Your email'],['cc','Parent email to copy (optional)']];
@@ -152,20 +153,27 @@ function week(due){
   h+='<div class="stats tiles">'+T.map(function(x){return '<button data-a="dash" data-k="'+x[0]+'" class="'+(cur===x[0]?'on':'')+'" aria-pressed="'+(cur===x[0])+'"><b'+(x[0]==='reply'&&B.reply.length?' class="late"':'')+'>'+B[x[0]].length+'</b><span>'+x[1]+'</span></button>'}).join('')+'</div>\u0000';
   var mv=[];
   if(!P.video)mv.push(['tab','profile','Add a highlight video link in Profile. Every email goes out with no film until you do.']);
-  B.reply.slice().sort(function(a,b){return lastOf(a,['reply']).on_date<lastOf(b,['reply']).on_date?-1:1}).slice(0,2).forEach(function(s){var r=lastOf(s,['reply']);mv.push(['open',s.id,'Reply to '+s.name+'. '+who(r)+' wrote '+ago(r.on_date)+'.'])});
+  B.reply.slice().sort(function(a,b){return lastOf(a,['reply']).on_date<lastOf(b,['reply']).on_date?-1:1}).forEach(function(s){var r=lastOf(s,['reply']);mv.push(['open',s.id,'Reply to '+s.name+'. '+who(r)+' wrote '+ago(r.on_date)+'.','reply:'+s.id,'g'])});
   var qs=L.filter(function(s){return s.stage!=='none'&&s.stage!=='dropped'&&!s.q_done});
-  if(qs.length)mv.push(['open',qs[0].id,'Fill out the recruiting questionnaire for '+qs[0].name+(qs.length>1?' and '+(qs.length-1)+' more you have contacted':'')+'.']);
+  if(qs.length)mv.push(['open',qs[0].id,'Fill out the recruiting questionnaire for '+qs[0].name+(qs.length>1?' and '+(qs.length-1)+' more you have contacted':'')+'.','q:'+qs[0].id,'q']);
   var und=B.camps.filter(function(s){return !s.camp_status});
   if(und.length)mv.push(['dash','camps','Decide on '+und.length+' camp invite'+(und.length>1?'s':'')+': going or not.']);
   if(nk.length)mv.push(['',null,nk.length+(nk.length>1?' schools':' school')+' not on your list wrote to you. Review below.']);
   if(mb.length)mv.push(['',null,'Sort '+mb.length+' school email'+(mb.length>1?'s':'')+' below.']);
-  B.due.filter(function(s){return s.next_touch<t&&B.reply.indexOf(s)<0}).slice(0,1).forEach(function(s){mv.push(['open',s.id,'Follow up with '+s.name+'. Overdue since '+nice(s.next_touch)+'.'])});
+  B.due.filter(function(s){return s.next_touch<t&&B.reply.indexOf(s)<0}).slice(0,1).forEach(function(s){mv.push(['open',s.id,'Follow up with '+s.name+'. Overdue since '+nice(s.next_touch)+'.','follow:'+s.id,'g'])});
   var top=B.none.filter(function(s){return s.interest>0}).sort(function(a,b){return b.interest-a.interest})[0];
-  if(top)mv.push(['open',top.id,'Send a first email to '+top.name+', your highest rated school with no contact.']);else if(B.none.length)mv.push(['tab','schools','Rate the schools you care about most so this page can tell you who to email first.']);
+  if(top)mv.push(['open',top.id,'Send a first email to '+top.name+', your highest rated school with no contact.','first:'+top.id,'g']);else if(B.none.length)mv.push(['tab','schools','Rate the schools you care about most so this page can tell you who to email first.']);
   if(!P.cal&&!(P.fixtures||[]).length)mv.push(['tab','profile','Add the Google Calendar ID in Profile so emails list your games.']);
-  h=h.replace('\u0000',mv.length?'<button class="mvt'+(cur==='moves'?' on':'')+'" data-a="dash" data-k="moves" aria-pressed="'+(cur==='moves')+'"><b>'+mv.length+'</b><span class="grow">Next move'+(mv.length>1?'s':'')+'</span><span aria-hidden="true">'+(cur==='moves'?'▾':'›')+'</span></button>':'');
+  var DN=P.done||{},lr=SY&&SY.last_run?new Date(SY.last_run).getTime():0;MVK=mv.map(function(m){return m[3]||''});
+  if(!DD){var prn=0;Object.keys(DN).forEach(function(k){if(MVK.indexOf(k)<0){delete DN[k];prn=1}});if(prn&&!ro)sb.from('gk_profile').update({data:P}).eq('owner',me.id).then(function(){})}
+  mv.forEach(function(m){var d=m[3]&&DN[m[3]];m[5]=!d?'open':!SY?'nosync':lr>new Date(d.at).getTime()+60000?'fail':'wait'});
+  var nopen=mv.filter(function(m){return m[5]==='open'||m[5]==='fail'}).length,nwait=mv.length-nopen;
+  h=h.replace('\u0000',mv.length?'<button class="mvt'+(cur==='moves'?' on':'')+'" data-a="dash" data-k="moves" aria-pressed="'+(cur==='moves')+'"><b>'+nopen+'</b><span class="grow">Next move'+(nopen===1?'':'s')+(nwait?' <span class="sub">· '+nwait+' being checked</span>':'')+'</span><span aria-hidden="true">'+(cur==='moves'?'▾':'›')+'</span></button>':'');
   if(cur==='moves'&&!mv.length)cur='none';
-  var mvl=mv.map(function(m,i){return '<div class="row" style="padding:4px 0"><div class="grow">'+(i+1)+'. '+esc(m[2])+'</div>'+(m[0]==='open'?'<button class="sm ghost" data-a="open" data-id="'+m[1]+'">Open</button>':m[0]==='tab'?'<button class="sm ghost" data-a="tab" data-k="'+m[1]+'">Go</button>':m[0]==='dash'?'<button class="sm ghost" data-a="dash" data-k="'+m[1]+'">Show</button>':'')+'</div>'}).join('');
+  var mvl=mv.map(function(m,i){var st=m[5],go=m[0]==='open'?'<button class="sm ghost" data-a="open" data-id="'+m[1]+'">Open</button>':m[0]==='tab'?'<button class="sm ghost" data-a="tab" data-k="'+m[1]+'">Go</button>':m[0]==='dash'?'<button class="sm ghost" data-a="dash" data-k="'+m[1]+'">Show</button>':'';
+    var note=st==='wait'?'<div class="sub">Marked done. Checking Gmail for the sent email, usually within 5 minutes.</div>':st==='fail'?'<div class="late" style="font-size:14px">Not confirmed. Gmail was checked '+new Date(lr).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' and shows no email sent to this school since you marked it.</div>':st==='nosync'?'<div class="sub">Marked done. Connect Gmail in Profile and the app can confirm it.</div>':'';
+    var chk=ro||!m[3]?'':st==='open'?'<button class="sm" data-a="mvdone" data-k="'+m[3]+'" data-q="'+m[4]+'" data-id="'+(m[1]||'')+'">Done</button>':'<button class="sm ghost" data-a="mvundo" data-k="'+m[3]+'">Undo</button>';
+    return '<div class="row mvr'+(st==='wait'||st==='nosync'?' dim':'')+'"><div class="grow" style="min-width:60%">'+(i+1)+'. '+esc(m[2])+note+'</div>'+go+chk+'</div>'}).join('');
   var sub={reply:function(s){var r=lastOf(s,['reply']);return esc(who(r))+' wrote '+ago(r.on_date)+'. No answer from you logged since.'},
     engaged:function(s){var c=contacts(s);return esc(lab(STAGES,s.stage))+(c.last?' · last contact '+short(c.last.on_date):'')},
     waiting:function(s){var m=lastOf(s,['email_sent','follow_up']);return(m?'You emailed '+ago(m.on_date):esc(lab(STAGES,s.stage)))+(s.next_touch?' · follow up '+short(s.next_touch):'')},
@@ -270,6 +278,13 @@ document.addEventListener('click',async function(e){
   if(a==='tab'){tab=t.dataset.k;sel=null;render();return}
   if(a==='open'){tab='schools';sel=id;render();return}
   if(a==='refresh'){t.disabled=true;await load();toast('Up to date');return}
+  if(a==='mvdone'){var mk=t.dataset.k;t.disabled=true;
+    if(t.dataset.q==='q'){r=await sb.from('gk_schools').update({q_done:true}).eq('id',id);if(r.error){toast(r.error.message);return}school(id).q_done=true;render();toast('Marked. The app cannot see a school\'s form, so this one rests on your word.');return}
+    P.done=P.done||{};P.done[mk]={at:new Date().toISOString()};r=await sb.from('gk_profile').update({data:P}).eq('owner',me.id);if(r.error){delete P.done[mk];toast(r.error.message);render();return}
+    if(SY)await sb.from('gk_sync').update({scan_req:new Date().toISOString()}).eq('owner',me.id);
+    await load();
+    if(MVK.indexOf(mk)<0){delete P.done[mk];sb.from('gk_profile').update({data:P}).eq('owner',me.id).then(function(){});toast('Verified in Gmail. Cleared.')}else toast(SY?'Marked. Gmail gets checked within about 5 minutes.':'Marked. Not verified: Gmail is not connected.');return}
+  if(a==='mvundo'){if(P.done)delete P.done[t.dataset.k];await sb.from('gk_profile').update({data:P}).eq('owner',me.id);render();return}
   if(a==='dash'){DV=(t.dataset.k==='moves'&&DV==='moves')?null:t.dataset.k;render();return}
   if(a==='ddiv'){DD=t.dataset.k;render();return}
   if(a==='adopt'){var dm=t.dataset.k,ni=document.querySelector('[data-nn="'+dm+'"]'),nm2=ni?ni.value.trim():'';if(ni&&!nm2){toast('Type the school name first.');return}t.disabled=true;r=await sb.rpc('gk_new_adopt',{dom:dm,nm:nm2});if(r.error||!r.data){t.disabled=false;toast(r.error?r.error.message:'Could not add that school.');return}sel=r.data;tab='schools';await load();toast('Added to your list');return}
